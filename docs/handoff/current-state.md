@@ -14,8 +14,15 @@
 - ในสำเนาชั่วคราวเพิ่มตัวอย่าง implicit any และ debugger พบ `TS7006` และ `noDebugger` ตามลำดับ ทั้งสองคำสั่งจบด้วย exit 1 ตามคาด PostgreSQL ใน Fresh checkout ยังรอ FND-011/014
 - **FND-008 ผ่าน** `apps/web` (`aa8720e`) ใช้ React 19.3.1 และ Vite 8.4.2 ผ่าน `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint`, `pnpm exec biome format .` และ `pnpm build`
 - ตรวจ production preview ในเบราว์เซอร์: `VITE_API_URL=https://api.example.test pnpm build` แสดง URL ตรงตามค่า เมื่อ build ใหม่โดยไม่ตั้งค่า Turbo ไม่ใช้ cache เดิมและเว็บแสดง “ยังไม่ได้ตั้งค่า VITE_API_URL”
-- **FND-009 ผ่าน — Sprint 0 เสร็จ 9/15 งาน** `apps/mobile` (`955b757`) ใช้ Expo 58.1.3, React Native 0.88.2, React 19.3.0 และ TypeScript 6.0.3 ตาม SDK 58 ผ่าน `pnpm install --frozen-lockfile`, `pnpm --filter @platform/mobile exec expo install --check`, `pnpm typecheck`, `pnpm lint`, `pnpm exec biome format .` และ `pnpm build` (Web และ Expo export ทั้งสองระบบ)
+- **FND-009 ผ่าน** `apps/mobile` (`955b757`) ใช้ Expo 58.1.3, React Native 0.88.2, React 19.3.0 และ TypeScript 6.0.3 ตาม SDK 58 ผ่าน `pnpm install --frozen-lockfile`, `pnpm --filter @platform/mobile exec expo install --check`, `pnpm typecheck`, `pnpm lint`, `pnpm exec biome format .` และ `pnpm build` (Web และ Expo export ทั้งสองระบบ)
 - Android Emulator API 36: เปิด Expo Go 58.0.7 เห็นหน้าแอปและ `http://10.0.2.2:3000` ตรงกับ `.env.example`
 - iOS Simulator 26.5: เปิด Expo Go 58.0.9 เห็นหน้าแอปและ `http://127.0.0.1:3000` ตรงกับ `.env.example`
-- **งานพัฒนาถัดไป: FND-010** สร้าง Hono แล้วตรวจ `GET /health` ได้ HTTP 200 แยก Web, iOS และ Android (ยังไม่ได้ทดสอบการเชื่อมต่อ)
+- **FND-010 ผ่าน — Sprint 0 เสร็จ 10/15 งาน (66.7%)** Hono ใน `apps/api` (`4ee790c`) ตอบ `GET /health` ด้วย HTTP 200, `{"status":"ok"}` และ `Cache-Control: no-store` ตรวจด้วย curl และ `pnpm --filter @platform/api test` ผ่าน 1/1
+- Web และ Expo ใช้ `@platform/health` (`1b8e4bc`) ตรวจ HTTP 200 และ JSON `status === "ok"` ภายใน 10 วินาที ยืนยันข้อความ `GET /health · HTTP 200 · ok` จากหน้าแอปทั้งสามระบบ:
+  - Web: ตรวจในเบราว์เซอร์ที่ `http://127.0.0.1:5174/` ใช้ API `http://127.0.0.1:3000`
+  - iOS Simulator 26.5: ตรวจข้อความใน Expo Go ด้วย AXe ใช้ API `http://127.0.0.1:3000`
+  - Android Emulator API 36: ตรวจข้อความใน Expo Go ด้วย UI Automator ใช้ API `http://10.0.2.2:3000`
+- รอบแรก Android แจ้งว่าตรวจไม่สำเร็จและ iOS เปิดแอปเกินเวลาขณะเครื่องมีโหลดสูง ตรวจซ้ำทีละระบบผ่านทั้งคู่ ยังไม่ได้ทดสอบมือถือจริง ดูวิธีรันใน [README](../../README.md)
+- ผ่าน `pnpm install --frozen-lockfile`, `pnpm typecheck` (Turbo 4/4), `pnpm lint`, `pnpm exec biome format .` และ `pnpm build`
+- **งานพัฒนาถัดไป: FND-011** เตรียม PostgreSQL ทดสอบในเครื่องและตรวจ Drizzle migration จากฐานว่าง
 - เรื่องที่รอตัดสินใจ: ดู Project Plan ข้อ 10 โดยเฉพาะ license และงบ AWS

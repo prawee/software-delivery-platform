@@ -12,11 +12,17 @@ pnpm install --frozen-lockfile
 
 ติดตั้งได้โดยไม่ต้องมี AWS credentials เมื่อเพิ่ม package ใน workspace ให้รัน `pnpm install` และเก็บ `pnpm-lock.yaml` ที่อัปเดตพร้อม manifest ในการเปลี่ยนแปลงเดียวกัน
 
+## เปิด Hono API และตรวจการเชื่อมต่อ
+
+เปิด `pnpm --filter @platform/api dev` ในเทอร์มินัลแยก (ค่าเริ่มต้น `HOST=127.0.0.1` และ `PORT=3000`) ตรวจด้วย `curl -i http://127.0.0.1:3000/health` ต้องได้ HTTP 200 และ `{"status":"ok"}` ทดสอบ route ด้วย `pnpm --filter @platform/api test`
+
+ตั้งค่า URL ของแต่ละ client ตามด้านล่างแล้วเปิดหน้าแรก ระบบจะเรียก `GET /health` อัตโนมัติและแสดง `HTTP 200 · ok` เมื่อได้รับสถานะและ JSON ที่ถูกต้อง โหลดหน้าใหม่เพื่อทดสอบซ้ำ หากใช้มือถือจริง ให้กำหนด `HOST` เป็น IP LAN ที่เครื่องรับการเชื่อมต่อได้และใช้ IP เดียวกันใน URL ของมือถือ
+
 ## เปิดเว็บ React + Vite
 
 รัน `pnpm --filter @platform/web dev` จาก root แล้วเปิด URL ที่ Vite แสดง หากต้องการตั้งค่า API ให้คัดลอก `apps/web/.env.example` เป็น `apps/web/.env.local` แล้วแก้ `VITE_API_URL` ก่อนเริ่ม dev server หรือ build ใหม่ ค่านี้จะปรากฏในเบราว์เซอร์ ห้ามใส่ข้อมูลลับ
 
-ตรวจ production ด้วย `pnpm build` แล้วรัน `pnpm --filter @platform/web preview` หน้าแรกแสดง URL ที่ตั้งไว้หรือแจ้งเมื่อไม่มีค่า ยังไม่ตรวจการเชื่อมต่อ API
+ตรวจ production ด้วย `pnpm build` แล้วรัน `pnpm --filter @platform/web preview` หน้าแรกแสดง URL ที่ตั้งไว้หรือแจ้งเมื่อไม่มีค่า
 
 ## เปิดแอป Expo (iOS และ Android)
 

@@ -6,7 +6,7 @@
 ## 2. Clients and API
 - [x] 2.1 FND-008 เปิด React + Vite พร้อม API URL จาก environment
 - [x] 2.2 FND-009 เปิด Expo สำหรับ iOS และ Android พร้อม API URL ที่อุปกรณ์เข้าถึงได้
-- [ ] 2.3 FND-010 สร้าง Hono GET /health และบันทึกผลจากแต่ละ client
+- [x] 2.3 FND-010 สร้าง Hono GET /health และบันทึกผลจากแต่ละ client
 
 ## 3. Data and sessions
 - [ ] 3.1 FND-011 เตรียม PostgreSQL ทดสอบในเครื่องและตรวจ Drizzle migration จากฐานว่าง
