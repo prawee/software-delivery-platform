@@ -1,0 +1,19 @@
+{
+  "name": "@platform/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "hono": "4.13.27"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5"
+  }
+}
