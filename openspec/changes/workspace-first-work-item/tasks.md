@@ -1,5 +1,5 @@
 ## 1. Workspace และสมาชิก (spec: workspace-membership)
-- [ ] 1.1 WFI-001 เปิด organization plugin ตรวจกับ PostgreSQL จริงว่าสร้าง Workspace เชิญ ตอบรับ ปฏิเสธบัญชีอีเมลไม่ตรง และนำสมาชิกออกได้ตามที่ design คาด บันทึกผลจริงก่อนทำต่อ
+- [x] 1.1 WFI-001 เปิด organization plugin ตรวจกับ PostgreSQL จริงว่า signup ใน dev ได้ `emailVerified=true` สร้าง Workspace เชิญ ปฏิเสธบัญชีอีเมลไม่ตรง B เห็นและตอบรับสำเร็จเป็น member และนำสมาชิกออกได้ บันทึกผลจริงก่อนทำต่อ
 - [ ] 1.2 WFI-002 เพิ่ม Drizzle schema และ migration `0002` สำหรับ organization, member, invitation, `session.activeOrganizationId` ตรวจจากฐานว่างและรันซ้ำ
 - [ ] 1.3 WFI-003 ครอบการเรียก organization ใน `@platform/auth-client` สำหรับ Web และ Expo
 

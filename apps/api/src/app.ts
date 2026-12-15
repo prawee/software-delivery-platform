@@ -4,6 +4,7 @@ import { getMe } from "@platform/contracts";
 import { cors } from "hono/cors";
 import { betterAuth } from "better-auth";
 import { bearer } from "better-auth/plugins/bearer";
+import { organization } from "better-auth/plugins/organization";
 import { Pool } from "pg";
 
 export const app = new Hono();
@@ -14,6 +15,7 @@ export function mountAuth(
   secret: string,
   baseURL: string,
   webOrigin: string,
+  localDevelopment = false,
 ) {
   if (!connectionString.trim() || secret.length < 32)
     throw new Error(
@@ -29,7 +31,22 @@ export function mountAuth(
     baseURL,
     trustedOrigins: [webOrigin, "platform://app"],
     emailAndPassword: { enabled: true },
-    plugins: [bearer({ requireSignature: true })],
+    plugins: [
+      bearer({ requireSignature: true }),
+      ...(localDevelopment ? [organization()] : []),
+    ],
+    // Local fixtures only: this does not prove ownership of an email address.
+    databaseHooks: localDevelopment
+      ? {
+          user: {
+            create: {
+              before: async (user) => ({
+                data: { ...user, emailVerified: true },
+              }),
+            },
+          },
+        }
+      : undefined,
   });
   target.use(
     "/api/*",

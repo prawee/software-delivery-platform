@@ -1,4 +1,4 @@
-# สถานะส่งต่องาน — Sprint 0 ปิดแล้ว · Sprint 1 เตรียมแล้ว
+# สถานะส่งต่องาน — Sprint 0 ปิดแล้ว · Sprint 1 กำลังพัฒนา
 
 15 ธันวาคม 2026 · เอกสารฉบับ 1.1 · [แผน](../../PROJECT-PLAN.md) · [สารบัญ](../INDEX.md)
 
@@ -53,6 +53,7 @@
 - **Sprint 0 ปิดแล้ว** `develop` · `e98875b` archive `bootstrap-platform` เป็น `openspec/changes/archive/2026-12-15-bootstrap-platform` และสร้าง canonical spec [platform-foundation](../../openspec/specs/platform-foundation/spec.md) (5 requirements) แก้ Purpose ที่ `openspec archive` ใส่เป็น `TBD` เพราะ `validate --all --strict` ใน CI ถือเป็นคำเตือนที่ทำให้ล้ม ลิงก์ในสารบัญ แผน และ Handoff ชี้ path ใหม่แล้ว `openspec validate --all --strict` ผ่าน
 - **Sprint 1 เตรียมแล้ว (ยังไม่เริ่ม implement)** ร่าง [workspace-first-work-item](../../openspec/changes/workspace-first-work-item/proposal.md) มี proposal, [design](../../openspec/changes/workspace-first-work-item/design.md), tasks WFI-001–013 และ spec 3 capability: `workspace-membership`, `work-items`, `tenant-isolation` ครอบ AC-01–06 `openspec validate workspace-first-work-item --strict` ผ่าน ผ่านเฉพาะรูปแบบ spec ยังไม่มีโค้ดหรือการทดสอบของ Sprint 1
 - **เจ้าของยืนยันแล้วทั้ง 4 ข้อ (15 ธันวาคม 2026)** ไม่ใช่ข้อสมมติอีกต่อไป: (1) `member` เปลี่ยนสถานะได้เฉพาะงานที่ตนรับผิดชอบ owner/admin สร้าง Project สร้างและมอบหมายงาน และเปลี่ยนสถานะได้ทุกงาน (2) ไม่ส่งอีเมลคำเชิญ ไม่บังคับยืนยันอีเมล ใช้ได้เฉพาะการพัฒนาในเครื่อง ต้องทบทวนก่อนเปิดใช้นอกเครื่อง (3) สถานะชุดตายตัว Backlog, Ready, In Progress, Code Review, Testing, Done (4) ผู้ใช้นอก Workspace ได้ HTTP 404 ทุกกรณี บันทึกไว้ใน proposal/design ของ change แล้ว
-- ยังไม่ได้ตรวจ: พฤติกรรมจริงของ Better Auth organization plugin 1.7.30 (ตรวจเพียงว่ามี route ในโค้ด) ตรวจเป็นงานแรกใน WFI-001
-- **งานถัดไปหนึ่งงาน: WFI-001** เปิด organization plugin และตรวจกับ PostgreSQL จริง: สร้าง Workspace, เชิญ, ตอบรับ, ปฏิเสธอีเมลไม่ตรง, นำสมาชิกออก ผ่านเมื่อบันทึกผลจริงครบทุกข้อ หรือบันทึกข้อที่ต่างจาก design ก่อนทำงานต่อ
+- **WFI-001 verified** `develop` · [checklist Sprint 1](../../openspec/changes/workspace-first-work-item/tasks.md) 1/13 · `node --test apps/api/test/wfi001-probe.test.ts` ผ่าน 1/1 ผ่าน Hono cookie กับ PostgreSQL ชั่วคราวจริง สร้าง schema ทดสอบด้วย Better Auth 1.7.30 หลัง migration 0001 แก้ 404 โดยเปิด organization คู่กับ bearer
+- ตรวจ DB หลังสมัคร A/B/C ได้ `emailVerified=true` ด้วย hook เฉพาะ dev; A สร้าง Workspace ได้ 200 เป็น owner เชิญ B ได้ 200 pending; C รับแทนได้ 403 `YOU_ARE_NOT_THE_RECIPIENT_OF_THE_INVITATION` เหลือ owner คนเดียว B เห็นคำเชิญและรับได้ 200 เป็น member สถานะ accepted นำ B ออกได้ 200 เหลือ owner แต่ session B ยังใช้ได้ เชิญอีกครั้ง B ปฏิเสธได้ 200 rejected ยังไม่ได้ตรวจ Project หรือ UI Web/iOS/Android
+- **งานถัดไป: WFI-002** ตรวจ migration 0002 จากฐานว่าง รันซ้ำ และใช้แทน schema ชั่วคราวใน probe
 - เรื่องที่รอตัดสินใจ: ดู Project Plan ข้อ 10 โดยเฉพาะ license และงบ AWS
