@@ -10,7 +10,13 @@ pnpm --version
 pnpm install --frozen-lockfile
 ```
 
-ขั้นนี้ใช้เฉพาะ root package ไม่ต้องมี AWS credentials เมื่อเพิ่ม package ใน workspace ให้รัน `pnpm install` และเก็บ `pnpm-lock.yaml` ที่อัปเดตพร้อม manifest ในการเปลี่ยนแปลงเดียวกัน
+ติดตั้งได้โดยไม่ต้องมี AWS credentials เมื่อเพิ่ม package ใน workspace ให้รัน `pnpm install` และเก็บ `pnpm-lock.yaml` ที่อัปเดตพร้อม manifest ในการเปลี่ยนแปลงเดียวกัน
+
+## เปิดเว็บ React + Vite
+
+รัน `pnpm --filter @platform/web dev` จาก root แล้วเปิด URL ที่ Vite แสดง หากต้องการตั้งค่า API ให้คัดลอก `apps/web/.env.example` เป็น `apps/web/.env.local` แล้วแก้ `VITE_API_URL` ก่อนเริ่ม dev server หรือ build ใหม่ ค่านี้จะปรากฏในเบราว์เซอร์ ห้ามใส่ข้อมูลลับ
+
+ตรวจ production ด้วย `pnpm build` แล้วรัน `pnpm --filter @platform/web preview` หน้าแรกแสดง URL ที่ตั้งไว้หรือแจ้งเมื่อไม่มีค่า ยังไม่ตรวจการเชื่อมต่อ API
 
 ## Build จากรากโครงการ
 

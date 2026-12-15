@@ -4,7 +4,7 @@
 - [x] 1.3 FND-007 ตั้ง TypeScript strict และ Biome ตรวจ lint/typecheck
 
 ## 2. Clients and API
-- [ ] 2.1 FND-008 เปิด React + Vite พร้อม API URL จาก environment
+- [x] 2.1 FND-008 เปิด React + Vite พร้อม API URL จาก environment
 - [ ] 2.2 FND-009 เปิด Expo สำหรับ iOS และ Android พร้อม API URL ที่อุปกรณ์เข้าถึงได้
 - [ ] 2.3 FND-010 สร้าง Hono GET /health และบันทึกผลจากแต่ละ client
 
