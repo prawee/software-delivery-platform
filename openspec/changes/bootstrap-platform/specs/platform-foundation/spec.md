@@ -33,7 +33,11 @@ The API SHALL validate Better Auth sessions on a protected endpoint documented i
 - **THEN** API ตอบ HTTP 401 โดยไม่เปิดเผยข้อมูลผู้ใช้
 
 ### Requirement: Continuous verification
-CI SHALL check OpenSpec, lint, types and automated tests.
+CI SHALL check OpenSpec, lint, formatting, types, automated tests, PostgreSQL migrations and builds.
+
+#### Scenario: Passing checks (FND-015)
+- **WHEN** pull request ติดตั้งจาก frozen lockfile แล้วผ่านทุกขั้นตอน รวม migration บนฐานว่างและรันซ้ำ
+- **THEN** CI รายงานว่าผ่านหลัง build API, Web และ export Expo ทั้ง iOS และ Android สำเร็จ
 
 #### Scenario: Failing check (FND-015)
 - **WHEN** มีการตรวจอย่างน้อยหนึ่งรายการล้มเหลวใน pull request

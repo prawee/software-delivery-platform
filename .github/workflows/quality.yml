@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Quality Gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v4
+      - name: Frozen install
+        run: pnpm install --frozen-lockfile
+      - name: OpenSpec
+        run: pnpm exec openspec validate --all --strict --no-interactive
+      - name: Lint
+        run: pnpm lint
+      - name: Format
+        run: pnpm exec biome format .
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: PostgreSQL 16 tools
+        run: |
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
+          /usr/lib/postgresql/16/bin/initdb --version
+      - name: Migration
+        run: pnpm --filter @platform/db --fail-if-no-match test
+      - name: API tests
+        run: pnpm --filter @platform/api --fail-if-no-match test
+      - name: SDK tests
+        run: pnpm --filter @platform/sdk --fail-if-no-match test
+      - name: Build
+        run: pnpm build

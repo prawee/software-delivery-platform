@@ -9,6 +9,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@fission-ai/openspec": "2.0.0",
     "turbo": "2.11.14",
     "typescript": "7.0.2"
   },
