@@ -27,12 +27,18 @@
 - **FND-011 ผ่าน** `develop` · `bootstrap-platform` · `4b81f61` เพิ่ม `packages/db` ใช้ Drizzle ORM 0.45.4, Kit 0.31.11 และ pg 8.23.1 สร้าง `0000_platform.sql` ด้วย `pnpm --filter @platform/db generate --name platform` เริ่มด้วย schema `platform` เพื่อให้ FND-012 สร้างตารางตาม Better Auth รุ่นจริง
 - `pnpm --filter @platform/db test` ผ่าน 1/1 บน macOS PostgreSQL 16.16 ใช้คลัสเตอร์ชั่วคราวผ่าน Unix socket ก่อนรันมีตารางผู้ใช้ 0 ตาราง ไม่มี schema `platform` หรือ `drizzle` หลังรันสร้างตารางทดสอบใน `platform` ได้และมีประวัติ 1 รายการ รันซ้ำแล้ว id, hash, created_at ตรงเดิมและอ่านค่า 42 ได้ ดู [วิธีทดสอบ](../../README.md)
 - ผ่าน `pnpm install --frozen-lockfile`, `pnpm typecheck` 5/5, `pnpm lint`, `pnpm exec biome format .`, `pnpm build` 3/3 และ `openspec validate bootstrap-platform --strict` ยังไม่มี migration รุ่นก่อนให้ตรวจการอัปเกรด
-- **FND-012 ผ่าน — Sprint 0 เสร็จ 12/15 งาน (80%)** `develop` · `bootstrap-platform` · `240e105` ใช้ Better Auth 1.7.30 กับ Hono `/api/auth/*` และ PostgreSQL ผ่าน pg ใน schema `platform` เพิ่ม Drizzle `0001_auth.sql` สำหรับ user, account, session, verification ดู environment และวิธีตรวจใน [README](../../README.md)
+- **FND-012 ผ่าน** `develop` · `bootstrap-platform` · `240e105` ใช้ Better Auth 1.7.30 กับ Hono `/api/auth/*` และ PostgreSQL ผ่าน pg ใน schema `platform` เพิ่ม Drizzle `0001_auth.sql` สำหรับ user, account, session, verification ดู environment และวิธีตรวจใน [README](../../README.md)
 - ทดสอบด้วยสคริปต์ชั่วคราวเรียก `@platform/auth-client` ในแต่ละระบบกับบัญชีเดียวกันบนฐานแยก ตรวจ `GET /api/v1/me` ก่อนเข้า → หลังเข้า → หลังออก โดยเทียบทั้ง id และ email กับ PostgreSQL:
   - Web `127.0.0.1:5174` ผ่าน HttpOnly cookie ตรวจ browser snapshot ได้ 401 → 200 ตรงบัญชี → 401
   - iOS Simulator 26.5 ผ่าน Expo Go และ SecureStore ที่ API `127.0.0.1:3000` ตรวจ AXe ได้ 401 → 200 ตรงบัญชี → 401
   - Android Emulator API 36 ผ่าน Expo Go และ SecureStore ที่ API `10.0.2.2:3000` ตรวจ UI Automator ได้ 401 → 200 ตรงบัญชี → 401 แม้รอบแรก health เกินเวลา รอบซ้ำ health ผ่านด้วย
 - ตรวจหลังออกเหลือ 0 session ลบสคริปต์ชั่วคราวก่อน build ไม่ได้ทดสอบกรอกฟอร์มผ่าน UI หรือมือถือจริง `pnpm --filter @platform/api test` ผ่าน 2/2 รวมตรวจใช้ cookie และ bearer เดิมหลังเพิกถอนแล้วได้ 401 และ `pnpm --filter @platform/db test` ผ่าน 1/1
 - ผ่าน frozen install, Expo install --check, typecheck 6/6, lint, format, build 3/3 และ OpenSpec strict ใช้ skipLibCheck ใน API เพราะ declaration ของ Better Auth อ้าง bun:sqlite แต่ยังตรวจโค้ดแอปแบบ strict
-- **งานพัฒนาถัดไป: FND-013** จัดทำ OpenAPI สำหรับ protected endpoint และตรวจ 200/401 ด้วย SDK ร่วมจาก Web และ Expo
+- **FND-013 ผ่าน — Sprint 0 เสร็จ 13/15 งาน (86.7%)** `develop` · `bootstrap-platform` · `5135ede` เปิด `/openapi.json` เมื่อเปิด Better Auth ตรวจด้วย curl พบ OpenAPI 3.0.3 สำหรับ `GET /api/v1/me` รองรับ cookie หรือ bearer ใช้ Zod จาก `@platform/contracts` ร่วมกันระหว่าง Hono และ `@platform/sdk` โดย `@platform/auth-client` เรียก SDK ภายใน `me()` ดู [README](../../README.md)
+- ใช้สคริปต์ชั่วคราวเรียก `auth.sdk.getMe()` ก่อนเข้า → หลังเข้า → หลังออก ได้ `401 Unauthorized → 200 matched → 401 Unauthorized` แยกตามหลักฐานด้านล่าง ตรวจ id และ email ตรงกับบัญชีเดียวกันใน PostgreSQL หลังออกเหลือ 0 session
+  - Web ที่ `127.0.0.1:5174` ตรวจ browser snapshot ผ่าน cookie ครบ 3 สถานะ
+  - iOS Simulator 26.5 ใน Expo Go ตรวจ AXe ที่ API `127.0.0.1:3000` ผ่าน SecureStore ครบ 3 สถานะ
+  - Android Emulator API 36 ใน Expo Go ตรวจ UI Automator ที่ API `10.0.2.2:3000` ผ่าน SecureStore ครบ 3 สถานะ
+- ลบสคริปต์ก่อน build ไม่ได้ตรวจฟอร์ม E2E หรือมือถือจริง ผ่าน `pnpm --filter @platform/sdk test` 2/2 รวมปฏิเสธ 401 ที่มีข้อมูลผู้ใช้, `pnpm --filter @platform/api test` 2/2 รวมตรวจ OpenAPI, frozen install, typecheck 8/8, lint, format, build 3/3 และ OpenSpec strict
+- **งานพัฒนาถัดไป: FND-014** จัดทำ Docker Compose และ README ตรวจติดตั้งจาก checkout สะอาดโดยไม่มี AWS credentials ให้ PostgreSQL พร้อมใช้ lockfile ไม่เปลี่ยนและ lint/typecheck ผ่าน
 - เรื่องที่รอตัดสินใจ: ดู Project Plan ข้อ 10 โดยเฉพาะ license และงบ AWS

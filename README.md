@@ -35,6 +35,12 @@ pnpm --filter @platform/api dev
 
 ตรวจ `GET /api/v1/me` ก่อนเข้าและหลังออกต้องได้ 401 เมื่อเข้าสำเร็จต้องได้ 200 พร้อม `id` และ `email` ของบัญชีเดียวกัน Web ใช้ HttpOnly cookie ส่วน Expo ใช้ signed bearer ของ Better Auth เก็บใน SecureStore แยกตาม API URL ทดสอบ API ด้วย `pnpm --filter @platform/api test` ต้องมี PostgreSQL CLI ตามหัวข้อด้านบน
 
+## OpenAPI และ SDK กลาง
+
+เมื่อเปิด Better Auth แล้ว ตรวจเอกสาร OpenAPI 3.0.3 ด้วย `curl http://127.0.0.1:3000/openapi.json` ขอบเขตรุ่นนี้คือ `GET /api/v1/me` ใช้ cookie หรือ bearer โดย Hono และ `@platform/sdk` อ่าน path และ schema เดียวกันจาก `packages/contracts/index.ts`
+
+เรียก `const result = await auth.sdk.getMe()` จาก client ที่สร้างด้วย `authClient` หรือ `mobileClient` เมื่อ `result.status === 200` อ่าน `result.data.id` และ `result.data.email` ได้ ส่วน 401 ได้ `result.data.error` เป็น `Unauthorized` หากสถานะหรือข้อมูลผิดสัญญา SDK จะ throw ทดสอบด้วย `pnpm --filter @platform/sdk test` และ `pnpm --filter @platform/api test`
+
 ## เปิด Hono API และตรวจการเชื่อมต่อ
 
 เปิด `pnpm --filter @platform/api dev` ในเทอร์มินัลแยก (ค่าเริ่มต้น `HOST=127.0.0.1` และ `PORT=3000`) ตรวจด้วย `curl -i http://127.0.0.1:3000/health` ต้องได้ HTTP 200 และ `{"status":"ok"}` ทดสอบ route ด้วย `pnpm --filter @platform/api test`
