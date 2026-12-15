@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "exports": "./index.ts",
+  "dependencies": {
+    "@platform/sdk": "workspace:*"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit"
   }

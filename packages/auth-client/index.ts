@@ -1,3 +1,4 @@
+import { createSdk } from "@platform/sdk";
 type Store = {
   read: () => Promise<string | null>;
   write: (value: string) => Promise<void>;
@@ -5,30 +6,33 @@ type Store = {
 };
 export function authClient(url: string, store?: Store) {
   const base = url.replace(/\/+$/, "");
-  async function request(path: string, body?: object) {
+  const transport: typeof fetch = async (input, init) => {
     const token = await store?.read();
     const headers: Record<string, string> = {};
     if (store) headers.Origin = "platform://app";
     if (token) headers.Authorization = `Bearer ${token}`;
-    if (body) headers["Content-Type"] = "application/json";
-    return fetch(`${base}/api/${path}`, {
+    if (init?.body) headers["Content-Type"] = "application/json";
+    return fetch(input, {
+      ...init,
       credentials: store ? "omit" : "include",
       headers,
-      ...(body ? { method: "POST", body: JSON.stringify(body) } : {}),
     });
-  }
+  };
+  const sdk = createSdk(base, transport);
+  const request = (path: string, body: object) =>
+    transport(`${base}/api/${path}`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
   return {
+    sdk,
     async me() {
-      const response = await request("v1/me");
+      const response = await sdk.getMe();
       if (response.status === 401) {
         await store?.clear();
         return null;
       }
-      if (response.status !== 200) throw new Error("ตรวจ session ไม่สำเร็จ");
-      const data = await response.json();
-      if (typeof data?.id !== "string" || typeof data.email !== "string")
-        throw new Error("ข้อมูลผู้ใช้ไม่ถูกต้อง");
-      return { id: String(data.id), email: String(data.email) };
+      return response.data;
     },
     async login(email: string, password: string, register = false) {
       const response = await request(

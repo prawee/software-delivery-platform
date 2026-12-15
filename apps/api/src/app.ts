@@ -1,4 +1,6 @@
 import { Hono } from "hono";
+import { OpenAPIHono, createRoute } from "@hono/zod-openapi";
+import { getMe } from "@platform/contracts";
 import { cors } from "hono/cors";
 import { betterAuth } from "better-auth";
 import { bearer } from "better-auth/plugins/bearer";
@@ -49,12 +51,33 @@ export function mountAuth(
     else response.headers.delete("set-auth-token");
     return response;
   });
-  target.get("/api/v1/me", async (c) => {
-    const session = await auth.api.getSession({ headers: c.req.raw.headers });
-    if (!session) return c.json({ error: "Unauthorized" }, 401);
-    const { id, email } = session.user;
-    return c.json({ id, email });
+  const api = new OpenAPIHono();
+  api.openAPIRegistry.registerComponent("securitySchemes", "session", {
+    type: "apiKey",
+    in: "cookie",
+    name:
+      new URL(baseURL).protocol === "https:"
+        ? "__Secure-better-auth.session_token"
+        : "better-auth.session_token",
   });
+  api.openAPIRegistry.registerComponent("securitySchemes", "bearer", {
+    type: "http",
+    scheme: "bearer",
+  });
+  api.openapi(
+    createRoute({ ...getMe, security: [{ session: [] }, { bearer: [] }] }),
+    async (c) => {
+      const session = await auth.api.getSession({ headers: c.req.raw.headers });
+      if (!session) return c.json({ error: "Unauthorized" as const }, 401);
+      const { id, email } = session.user;
+      return c.json({ id, email }, 200);
+    },
+  );
+  api.doc("/openapi.json", {
+    openapi: "3.0.3",
+    info: { title: "Software Delivery Platform", version: "1.0.0" },
+  });
+  target.route("/", api);
   return database;
 }
 

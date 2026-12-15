@@ -28,6 +28,18 @@ test("cookie and signed bearer identify the same account until revoked", async (
     });
   const me = (headers = {}) => app.request(`${base}/api/v1/me`, { headers });
   try {
+    const doc = await app.request("/openapi.json");
+    assert.equal(doc.status, 200);
+    const spec = await doc.json();
+    const meRoute = spec.paths["/api/v1/me"].get;
+    assert.deepEqual(meRoute.security, [{ session: [] }, { bearer: [] }]);
+    assert.equal(spec.components.securitySchemes.session.in, "cookie");
+    assert.equal(spec.components.securitySchemes.bearer.scheme, "bearer");
+    const schema = (status: number) =>
+      meRoute.responses[status].content["application/json"].schema;
+    assert.deepEqual(schema(200).required, ["id", "email"]);
+    assert.equal(schema(401).additionalProperties, false);
+    assert.deepEqual(schema(401).properties.error.enum, ["Unauthorized"]);
     const denied = await me();
     assert.equal(denied.status, 401);
     assert.deepEqual(await denied.json(), { error: "Unauthorized" });
@@ -40,6 +52,9 @@ test("cookie and signed bearer identify the same account until revoked", async (
     assert.equal(signup.headers.has("set-auth-token"), false);
     const cookie = signup.headers.get("set-cookie");
     assert.match(cookie ?? "", /httponly/i);
+    assert.ok(
+      cookie?.startsWith(`${spec.components.securitySchemes.session.name}=`),
+    );
     const id = sql('select id from platform."user"');
     assert.ok(id);
     for (const origin of [web, "platform://app"]) {
