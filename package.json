@@ -3,9 +3,12 @@
   "private": true,
   "scripts": {
     "build": "turbo run build",
+    "lint": "biome lint --error-on-warnings .",
+    "format": "biome format --write .",
     "typecheck": "tsc --noEmit && turbo run typecheck"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "turbo": "2.11.14",
     "typescript": "7.0.2"
   },
