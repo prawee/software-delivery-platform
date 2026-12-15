@@ -11,6 +11,8 @@ Foundation พิสูจน์แล้วว่าเว็บและมื
 - เพิ่ม endpoint `/api/v1` ตาม OpenAPI/SDK เดิม เป็นการเพิ่มอย่างเดียว ไม่แก้ `GET /api/v1/me`
 - Web: สร้าง/เชิญ/มอบหมาย/ดูประวัติ Mobile: My Work และเปลี่ยนสถานะ
 
+**คำตัดสินของเจ้าของ (15 ธันวาคม 2026):** (1) `member` เปลี่ยนสถานะได้เฉพาะงานที่ตนรับผิดชอบ owner/admin สร้าง Project สร้างและมอบหมายงาน และเปลี่ยนสถานะได้ทุกงาน (2) ไม่ส่งอีเมลคำเชิญ ไม่บังคับยืนยันอีเมล ใช้ได้เฉพาะการพัฒนาในเครื่อง (3) สถานะชุดตายตัว Backlog, Ready, In Progress, Code Review, Testing, Done (4) ผู้ใช้นอก Workspace ได้ HTTP 404 ทุกกรณี
+
 **ไม่รวม:** Board/List/Calendar, Sprint, Comment, Label, ไฟล์แนบ, Notification, offline/SQLite, workflow ที่ตั้งเองได้, ชนิดงานอื่นนอกจาก Task, ส่งอีเมลจริง, worker ที่อ่าน outbox, billing, AI, deployment และ AWS
 
 ## Capabilities
