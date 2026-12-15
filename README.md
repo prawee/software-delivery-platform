@@ -12,6 +12,14 @@ pnpm install --frozen-lockfile
 
 ติดตั้งได้โดยไม่ต้องมี AWS credentials เมื่อเพิ่ม package ใน workspace ให้รัน `pnpm install` และเก็บ `pnpm-lock.yaml` ที่อัปเดตพร้อม manifest ในการเปลี่ยนแปลงเดียวกัน
 
+## PostgreSQL และ Drizzle
+
+ทดสอบจาก root ด้วย `pnpm --filter @platform/db test` บน macOS หรือ Linux โดยใช้บัญชีที่ไม่ใช่ root และมี `initdb`, `pg_ctl`, `psql` ใน PATH (ตรวจแล้วกับ PostgreSQL 16.16) ระบบสร้างคลัสเตอร์ชั่วคราวผ่าน Unix socket แยกจาก `DATABASE_URL` ตรวจฐานว่าง รัน migration สองครั้ง ตรวจประวัติและข้อมูล แล้วหยุดและลบคลัสเตอร์ทดสอบ
+
+สำหรับฐานพัฒนาที่สร้างไว้แล้ว ให้กำหนด `DATABASE_URL` ใน environment ฝั่ง server ให้ชี้ไปยังฐานนั้น แล้วรัน `pnpm --filter @platform/db migrate` ผู้ใช้ฐานต้องมีสิทธิ์สร้าง schema ห้ามเก็บ URL ที่มีรหัสผ่านใน Git
+
+เมื่อแก้ `packages/db/schema.ts` ให้รัน `pnpm --filter @platform/db generate` ตรวจ SQL และทดสอบก่อน commit ทั้ง `packages/db/migrations/` รวมถึง `meta/` พร้อม schema
+
 ## เปิด Hono API และตรวจการเชื่อมต่อ
 
 เปิด `pnpm --filter @platform/api dev` ในเทอร์มินัลแยก (ค่าเริ่มต้น `HOST=127.0.0.1` และ `PORT=3000`) ตรวจด้วย `curl -i http://127.0.0.1:3000/health` ต้องได้ HTTP 200 และ `{"status":"ok"}` ทดสอบ route ด้วย `pnpm --filter @platform/api test`

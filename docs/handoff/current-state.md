@@ -17,12 +17,15 @@
 - **FND-009 ผ่าน** `apps/mobile` (`955b757`) ใช้ Expo 58.1.3, React Native 0.88.2, React 19.3.0 และ TypeScript 6.0.3 ตาม SDK 58 ผ่าน `pnpm install --frozen-lockfile`, `pnpm --filter @platform/mobile exec expo install --check`, `pnpm typecheck`, `pnpm lint`, `pnpm exec biome format .` และ `pnpm build` (Web และ Expo export ทั้งสองระบบ)
 - Android Emulator API 36: เปิด Expo Go 58.0.7 เห็นหน้าแอปและ `http://10.0.2.2:3000` ตรงกับ `.env.example`
 - iOS Simulator 26.5: เปิด Expo Go 58.0.9 เห็นหน้าแอปและ `http://127.0.0.1:3000` ตรงกับ `.env.example`
-- **FND-010 ผ่าน — Sprint 0 เสร็จ 10/15 งาน (66.7%)** Hono ใน `apps/api` (`4ee790c`) ตอบ `GET /health` ด้วย HTTP 200, `{"status":"ok"}` และ `Cache-Control: no-store` ตรวจด้วย curl และ `pnpm --filter @platform/api test` ผ่าน 1/1
+- **FND-010 ผ่าน** Hono ใน `apps/api` (`4ee790c`) ตอบ `GET /health` ด้วย HTTP 200, `{"status":"ok"}` และ `Cache-Control: no-store` ตรวจด้วย curl และ `pnpm --filter @platform/api test` ผ่าน 1/1
 - Web และ Expo ใช้ `@platform/health` (`1b8e4bc`) ตรวจ HTTP 200 และ JSON `status === "ok"` ภายใน 10 วินาที ยืนยันข้อความ `GET /health · HTTP 200 · ok` จากหน้าแอปทั้งสามระบบ:
   - Web: ตรวจในเบราว์เซอร์ที่ `http://127.0.0.1:5174/` ใช้ API `http://127.0.0.1:3000`
   - iOS Simulator 26.5: ตรวจข้อความใน Expo Go ด้วย AXe ใช้ API `http://127.0.0.1:3000`
   - Android Emulator API 36: ตรวจข้อความใน Expo Go ด้วย UI Automator ใช้ API `http://10.0.2.2:3000`
 - รอบแรก Android แจ้งว่าตรวจไม่สำเร็จและ iOS เปิดแอปเกินเวลาขณะเครื่องมีโหลดสูง ตรวจซ้ำทีละระบบผ่านทั้งคู่ ยังไม่ได้ทดสอบมือถือจริง ดูวิธีรันใน [README](../../README.md)
 - ผ่าน `pnpm install --frozen-lockfile`, `pnpm typecheck` (Turbo 4/4), `pnpm lint`, `pnpm exec biome format .` และ `pnpm build`
-- **งานพัฒนาถัดไป: FND-011** เตรียม PostgreSQL ทดสอบในเครื่องและตรวจ Drizzle migration จากฐานว่าง
+- **FND-011 ผ่าน — Sprint 0 เสร็จ 11/15 งาน (73.3%)** `develop` · `bootstrap-platform` · `4b81f61` เพิ่ม `packages/db` ใช้ Drizzle ORM 0.45.4, Kit 0.31.11 และ pg 8.23.1 สร้าง `0000_platform.sql` ด้วย `pnpm --filter @platform/db generate --name platform` เริ่มด้วย schema `platform` เพื่อให้ FND-012 สร้างตารางตาม Better Auth รุ่นจริง
+- `pnpm --filter @platform/db test` ผ่าน 1/1 บน macOS PostgreSQL 16.16 ใช้คลัสเตอร์ชั่วคราวผ่าน Unix socket ก่อนรันมีตารางผู้ใช้ 0 ตาราง ไม่มี schema `platform` หรือ `drizzle` หลังรันสร้างตารางทดสอบใน `platform` ได้และมีประวัติ 1 รายการ รันซ้ำแล้ว id, hash, created_at ตรงเดิมและอ่านค่า 42 ได้ ดู [วิธีทดสอบ](../../README.md)
+- ผ่าน `pnpm install --frozen-lockfile`, `pnpm typecheck` 5/5, `pnpm lint`, `pnpm exec biome format .`, `pnpm build` 3/3 และ `openspec validate bootstrap-platform --strict` ยังไม่มี migration รุ่นก่อนให้ตรวจการอัปเกรด
+- **งานพัฒนาถัดไป: FND-012** เชื่อม Better Auth ตรวจ session บน Web และ Expo แยก iOS/Android ให้ได้ข้อมูลผู้ใช้ที่เข้าสู่ระบบ และตรวจ HTTP 401 เมื่อไม่มี session
 - เรื่องที่รอตัดสินใจ: ดู Project Plan ข้อ 10 โดยเฉพาะ license และงบ AWS
