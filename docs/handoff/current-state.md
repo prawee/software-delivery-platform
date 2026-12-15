@@ -40,9 +40,13 @@
   - iOS Simulator 26.5 ใน Expo Go ตรวจ AXe ที่ API `127.0.0.1:3000` ผ่าน SecureStore ครบ 3 สถานะ
   - Android Emulator API 36 ใน Expo Go ตรวจ UI Automator ที่ API `10.0.2.2:3000` ผ่าน SecureStore ครบ 3 สถานะ
 - ลบสคริปต์ก่อน build ไม่ได้ตรวจฟอร์ม E2E หรือมือถือจริง ผ่าน `pnpm --filter @platform/sdk test` 2/2 รวมปฏิเสธ 401 ที่มีข้อมูลผู้ใช้, `pnpm --filter @platform/api test` 2/2 รวมตรวจ OpenAPI, frozen install, typecheck 8/8, lint, format, build 3/3 และ OpenSpec strict
-- **FND-014 ผ่าน — Sprint 0 เสร็จ 14/15 งาน (93.3%)** `develop` · `bootstrap-platform` · `ec19bee` เพิ่ม [compose.yaml](../../compose.yaml) และ [วิธีเริ่มระบบ](../../README.md) ใช้ PostgreSQL 16.16 เปิดเฉพาะ loopback ค่าเริ่มต้น 5433 ตรวจ `SELECT 1` ผ่าน TCP ด้วยบัญชีฐานจริง
+- **FND-014 ผ่าน** `develop` · `bootstrap-platform` · `ec19bee` เพิ่ม [compose.yaml](../../compose.yaml) และ [วิธีเริ่มระบบ](../../README.md) ใช้ PostgreSQL 16.16 เปิดเฉพาะ loopback ค่าเริ่มต้น 5433 ตรวจ `SELECT 1` ผ่าน TCP ด้วยบัญชีฐานจริง
 - บน macOS Docker 29.10.1 Compose 5.8.1 ทดสอบจาก clone ใหม่ ใช้ HOME ใหม่ไม่มี AWS credentials เชื่อมปลั๊กอิน Compose ของเครื่องเข้า HOME ทดสอบและระบุ Docker socket ผ่าน `DOCKER_HOST` ผ่าน `pnpm install --frozen-lockfile` (lockfile ไม่เปลี่ยน), `pnpm lint` 64 ไฟล์ และ `pnpm typecheck` 8/8 ไม่ใช้ Turbo cache
 - ทดสอบแยกที่ `127.0.0.1:55431` เริ่มด้วย `docker compose up -d --wait postgres` ได้ healthy มี 0 ตารางผู้ใช้ รัน `pnpm --filter @platform/db migrate` ได้ account, session, user, verification ทดสอบ `down` แล้ว `up` ด้วย volume เดิม ผ่าน healthy อีกครั้ง รัน migration ซ้ำ id/hash เดิม 2 รายการและค่า 42 ยังอยู่
 - ทดสอบ Hono ใน process ผ่าน `app.request` กับ Docker DB: `/api/v1/me` ได้ 401 → สมัครบัญชี → 200 พร้อม email ตรงกัน ลบ container, network และ volume เฉพาะโปรเจกต์ทดสอบแล้ว
-- **งานพัฒนาถัดไป: FND-015** ตั้ง CI ตรวจ spec, lint, types และ tests ทวนกรณีผ่านและล้มเหลวพร้อมบันทึกหลักฐาน
+- **FND-015 ผ่านการทดสอบในเครื่อง — Sprint 0 ครบ 15/15 งาน (100%)** `develop` · `bootstrap-platform` · `31cd831` เพิ่ม [CI Quality Gates](../../.github/workflows/quality.yml) และล็อก OpenSpec CLI 2.0.0 ดูคำสั่งใน [README](../../README.md)
+- `actionlint` 1.7.9 ตรวจ workflow จริงผ่าน จำลอง `pull_request` ด้วย `act` 0.2.82 บนสำเนาแยก macOS ใช้ Node และ pnpm ที่ติดตั้งไว้แทน setup actions และเปลี่ยน path PostgreSQL เป็น Homebrew เฉพาะสำเนา ยังไม่ได้รันบน GitHub-hosted Ubuntu 24.04 ให้ตรวจขั้นตอน setup และผลจริงบน PR ครั้งแรก
+- รอบผ่าน: `Job succeeded` หลัง frozen install, OpenSpec strict, lint, format, typecheck 8/8, migration ฐานว่างและรันซ้ำ 1/1, API 2/2, SDK 2/2 และ build 3/3 (API, Web, Expo export iOS และ Android)
+- รอบล้มเหลว: เพิ่ม `debugger;` เฉพาะสำเนาทดสอบ ได้ `Failure - Main Lint` และ `Job failed` exit 1 ไม่รัน Build
+- **งานถัดไป:** เตรียม OpenSpec change `workspace-first-work-item` สำหรับ Sprint 1 ตาม Blueprint ข้อ 3 ให้ครบ AC-01–06 รวมการตอบรับคำเชิญก่อนมอบหมายงาน
 - เรื่องที่รอตัดสินใจ: ดู Project Plan ข้อ 10 โดยเฉพาะ license และงบ AWS

@@ -96,4 +96,22 @@ Mobile ใช้ TypeScript 6.0.3 ตาม Expo SDK 58 และสืบทอ
 - `pnpm lint` ใช้ Biome ตรวจทั้ง workspace คำเตือนทำให้คำสั่งไม่ผ่าน
 - `pnpm exec biome format .` ตรวจรูปแบบ ใช้ `pnpm format` เมื่อต้องการเขียนผลลงไฟล์ โดยเว้น Markdown และ YAML
 
+## CI Quality Gates
+
+[GitHub Actions](.github/workflows/quality.yml) ตรวจทุก pull request, push เข้า `develop` หรือ `main` และเรียกเองผ่าน workflow_dispatch ได้ หากขั้นตอนใดล้มเหลว ให้ดูชื่อขั้นตอนใน job `Quality Gates` แล้วรันคำสั่งนั้นจาก root โดยใช้ Node และ pnpm ตามหัวข้อติดตั้ง และ PostgreSQL CLI ตามหัวข้อ Drizzle
+
+```sh
+pnpm install --frozen-lockfile
+pnpm exec openspec validate --all --strict --no-interactive
+pnpm lint
+pnpm exec biome format .
+pnpm typecheck
+pnpm --filter @platform/db --fail-if-no-match test
+pnpm --filter @platform/api --fail-if-no-match test
+pnpm --filter @platform/sdk --fail-if-no-match test
+pnpm build
+```
+
+การทดสอบฐานข้อมูลสร้าง PostgreSQL ชั่วคราวแยกเอง ไม่ต้องเปิด Compose หรือตั้ง `DATABASE_URL` ส่วน Build ตรวจ API, Web และ Expo export ทั้งสองระบบ
+
 ดู [สถานะงาน](docs/handoff/current-state.md) และ [คู่มือ AI](AGENTS.md)

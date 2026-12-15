@@ -15,4 +15,4 @@
 
 ## 4. Verification
 - [x] 4.1 FND-014 จัดทำ Docker Compose และ README ทวนการติดตั้งโดยไม่มี AWS credentials
-- [ ] 4.2 FND-015 ตั้ง CI ตรวจ spec, lint, types, tests ทวนกรณีผ่านและล้มเหลว บันทึกผลลง handoff
+- [x] 4.2 FND-015 ตั้ง CI ตรวจ spec, lint, types, tests ทวนกรณีผ่านและล้มเหลว บันทึกผลลง handoff
