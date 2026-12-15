@@ -1,0 +1,38 @@
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  color: #162942;
+  background: #f2f6fa;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  width: min(34rem, 86vw);
+}
+
+header {
+  color: #086b62;
+  font-weight: 650;
+}
+
+h1 {
+  margin: 1.5rem 0 0;
+  font-size: clamp(2rem, 6vw, 3rem);
+}
+
+p {
+  margin: 0.5rem 0 2rem;
+  color: #455973;
+}
+
+section {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  background: white;
+  border-radius: 1rem;
+  border: 1px solid #dce5ef;
+  overflow-wrap: anywhere;
+}

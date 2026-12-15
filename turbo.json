@@ -7,6 +7,8 @@
       "outputs": []
     },
     "build": {
+      "env": ["VITE_API_URL"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/tsconfig.base.json"],
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     }
