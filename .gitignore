@@ -2,6 +2,7 @@ node_modules/
 .pnpm-store/
 .turbo/
 dist/
+.expo/
 .env
 .env.*
 !.env.example

@@ -7,7 +7,11 @@
       "outputs": []
     },
     "build": {
-      "env": ["VITE_API_URL"],
+      "env": [
+        "VITE_API_URL",
+        "EXPO_PUBLIC_IOS_API_URL",
+        "EXPO_PUBLIC_ANDROID_API_URL"
+      ],
       "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/tsconfig.base.json"],
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]

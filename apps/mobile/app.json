@@ -1,0 +1,7 @@
+{
+  "expo": {
+    "name": "Software Delivery Platform",
+    "slug": "software-delivery-platform",
+    "platforms": ["ios", "android"]
+  }
+}
