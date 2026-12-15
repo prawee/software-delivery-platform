@@ -1,0 +1,33 @@
+## ADDED Requirements
+
+### Requirement: Workspace-scoped access
+ทุก endpoint ที่อ่านหรือเขียน Project, Work Item หรือประวัติ SHALL ตรวจตัวตนจาก session ตรวจว่าผู้ใช้เป็นสมาชิกของ Workspace ที่เป็นเจ้าของ resource นั้นจริงจากข้อมูลฝั่ง server และตรวจบทบาทก่อนทำงาน ห้ามเชื่อ Workspace ID จาก client เพียงอย่างเดียว
+
+#### Scenario: Non-member cannot read or change work (AC-04)
+- **GIVEN** C ไม่ใช่สมาชิกของ Workspace ของ A และทราบ ID ของงานนั้น
+- **WHEN** C อ่าน เปลี่ยนสถานะ หรืออ่านประวัติของงาน ไม่ว่าจะส่ง Workspace ID ใด
+- **THEN** API ตอบ HTTP 404 ทุกคำขอ ข้อมูลงานและประวัติไม่เปลี่ยน และการตอบสนองไม่เปิดเผยชื่อ รายละเอียด หรือการมีอยู่ของงาน
+
+#### Scenario: Mismatched workspace in path
+- **GIVEN** C เป็นสมาชิกของ Workspace อื่นที่ตนมีสิทธิ์
+- **WHEN** C ส่ง ID งานของ Workspace ของ A ภายใต้ path ของ Workspace ตนเอง
+- **THEN** API ตอบ HTTP 404 เช่นเดียวกับงานที่ไม่มีอยู่
+
+#### Scenario: Unauthenticated request
+- **WHEN** เรียก endpoint เหล่านี้โดยไม่มี session
+- **THEN** API ตอบ HTTP 401 โดยไม่เปิดเผยข้อมูล
+
+### Requirement: Cross-tenant references rejected by the database
+ฐานข้อมูล SHALL ปฏิเสธข้อมูลที่ผูก Project, Work Item หรือประวัติเข้ากับ Workspace ต่างกัน เพื่อให้ข้อผิดพลาดในโค้ดไม่ทำให้ข้อมูลข้าม tenant
+
+#### Scenario: Cross-workspace row
+- **WHEN** พยายามบันทึกงานที่ `workspace_id` ไม่ตรงกับ Project ของงานนั้น หรือประวัติที่ไม่ตรงกับงาน
+- **THEN** PostgreSQL ปฏิเสธด้วย constraint และไม่มีข้อมูลถูกบันทึก
+
+### Requirement: Removed member loses access
+ผู้ที่ถูกนำออกจาก Workspace หรือออกเอง SHALL เสียสิทธิ์อ่านและแก้งานของ Workspace ทันทีในคำขอถัดไป แม้ session ยังไม่หมดอายุ
+
+#### Scenario: Access revoked
+- **GIVEN** B เคยเป็นสมาชิกและมี session ที่ยังใช้ได้
+- **WHEN** B ถูกนำออกจาก Workspace แล้วอ่านหรือเปลี่ยนสถานะงานเดิม
+- **THEN** API ตอบ HTTP 404 และสถานะกับประวัติไม่เปลี่ยน

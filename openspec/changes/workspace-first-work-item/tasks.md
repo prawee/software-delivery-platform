@@ -1,0 +1,22 @@
+## 1. Workspace และสมาชิก (spec: workspace-membership)
+- [ ] 1.1 WFI-001 เปิด organization plugin ตรวจกับ PostgreSQL จริงว่าสร้าง Workspace เชิญ ตอบรับ ปฏิเสธบัญชีอีเมลไม่ตรง และนำสมาชิกออกได้ตามที่ design คาด บันทึกผลจริงก่อนทำต่อ
+- [ ] 1.2 WFI-002 เพิ่ม Drizzle schema และ migration `0002` สำหรับ organization, member, invitation, `session.activeOrganizationId` ตรวจจากฐานว่างและรันซ้ำ
+- [ ] 1.3 WFI-003 ครอบการเรียก organization ใน `@platform/auth-client` สำหรับ Web และ Expo
+
+## 2. ข้อมูลงานและความปลอดภัยข้าม Workspace (spec: work-items, tenant-isolation)
+- [ ] 2.1 WFI-004 migration `0003` สำหรับ project, work_item, status_transition, operation, outbox_event พร้อม FK แบบรวม ทดสอบว่า PostgreSQL ปฏิเสธแถวข้าม Workspace
+- [ ] 2.2 WFI-005 `packages/domain` และ `packages/application`: ชุดสถานะ กฎเปลี่ยนสถานะ สิทธิ์ตามบทบาท use case สร้างงาน มอบหมาย เปลี่ยนสถานะ พร้อม unit test ที่ไม่พึ่ง Hono/Drizzle
+- [ ] 2.3 WFI-006 เพิ่ม Drizzle repository และ transaction เปลี่ยนสถานะ (state, history, outbox, operation) ทดสอบกับ PostgreSQL ชั่วคราว รวมคำขอซ้ำ คำขอพร้อมกัน version ชน และ rollback
+
+## 3. API และ contract
+- [ ] 3.1 WFI-007 เพิ่ม Zod contract, route Hono/OpenAPI และเมธอด `@platform/sdk` สำหรับ project, work item, ประวัติ, สถานะ และ `GET /me/work-items` ตรวจสถานะ 401/403/404/409/422
+- [ ] 3.2 WFI-008 ชุดทดสอบ API ครบ AC-01, AC-03, AC-04, AC-05 รวมผู้ใช้นอก Workspace การส่ง ID ข้าม path สมาชิกที่ถูกนำออก และ OpenAPI ตรงกับ endpoint
+
+## 4. Client
+- [ ] 4.1 WFI-009 Web: สร้าง Workspace/Project/งาน เชิญ ตอบรับ มอบหมาย และดูประวัติ
+- [ ] 4.2 WFI-010 Expo: My Work และเปลี่ยนสถานะ ใช้ API URL แยก iOS/Android และ SecureStore เดิม
+
+## 5. ตรวจรับและส่งต่อ
+- [ ] 5.1 WFI-011 ตรวจ AC-01 ถึง AC-05 จาก Web ผ่านเบราว์เซอร์จริง
+- [ ] 5.2 WFI-012 ตรวจ AC-02, AC-03, AC-05 บน iOS Simulator และ Android Emulator แยกกัน บันทึกวิธีและสิ่งที่ยังไม่ได้ตรวจ (AC-06)
+- [ ] 5.3 WFI-013 เพิ่มขั้นตอนใน CI หากจำเป็น README อัปเดต Handoff และเตรียม archive หลังผลผ่าน

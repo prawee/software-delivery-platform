@@ -1,4 +1,4 @@
-# สถานะส่งต่องาน — Sprint 0
+# สถานะส่งต่องาน — Sprint 0 ปิดแล้ว · Sprint 1 เตรียมแล้ว
 
 15 ธันวาคม 2026 · เอกสารฉบับ 1.1 · [แผน](../../PROJECT-PLAN.md) · [สารบัญ](../INDEX.md)
 
@@ -50,5 +50,9 @@
 - รอบล้มเหลว: เพิ่ม `debugger;` เฉพาะสำเนาทดสอบ ได้ `Failure - Main Lint` และ `Job failed` exit 1 ไม่รัน Build
 - **ผลบน GitHub-hosted runner:** push `develop` ถึง `cc17cee` แล้ว workflow `CI` run 49543462477 (event push) ผ่านทุกขั้นตอนใน 48 วินาที บน `ubuntu-24.04` image 20261129.29.1 ใช้ `initdb` 16.16 จาก PGDG, typecheck 8/8, migration 1/1, API 2/2, SDK 2/2 และ build 3/3 มีคำเตือนว่า `pnpm/action-setup@v4` ใช้ Node.js 20 แต่ถูกบังคับรันบน Node.js 24
 - **กรณีล้มเหลวบน GitHub-hosted runner:** เปิด draft PR ชั่วคราว #1 จาก branch `ci-failure-probe/fnd-015` (`bcaf2cc`) ที่เพิ่ม `debugger;` ใน `tests/types/f15-failure.ts` CI run 49543992452 (event `pull_request`) ได้ `failure` ใน 24 วินาที ขั้นตอน Frozen install และ OpenSpec ผ่าน `Lint` ล้มเหลวด้วย `lint/suspicious/noDebugger` ขั้นตอน Format ถึง Build ถูกข้าม PR ไม่ถูก merge ปิดแล้วและลบ branch ทั้งในเครื่องกับ remote ตรวจแล้ว ไม่มี commit ทดสอบใน `develop`
-- **งานถัดไป:** เตรียม OpenSpec change `workspace-first-work-item` สำหรับ Sprint 1 ตาม Blueprint ข้อ 3 ให้ครบ AC-01–06 รวมการตอบรับคำเชิญก่อนมอบหมายงาน
+- **Sprint 0 ปิดแล้ว** `develop` · `e98875b` archive `bootstrap-platform` เป็น `openspec/changes/archive/2026-12-15-bootstrap-platform` และสร้าง canonical spec [platform-foundation](../../openspec/specs/platform-foundation/spec.md) (5 requirements) แก้ Purpose ที่ `openspec archive` ใส่เป็น `TBD` เพราะ `validate --all --strict` ใน CI ถือเป็นคำเตือนที่ทำให้ล้ม ลิงก์ในสารบัญ แผน และ Handoff ชี้ path ใหม่แล้ว `openspec validate --all --strict` ผ่าน
+- **Sprint 1 เตรียมแล้ว (ยังไม่เริ่ม implement)** ร่าง [workspace-first-work-item](../../openspec/changes/workspace-first-work-item/proposal.md) มี proposal, [design](../../openspec/changes/workspace-first-work-item/design.md), tasks WFI-001–013 และ spec 3 capability: `workspace-membership`, `work-items`, `tenant-isolation` ครอบ AC-01–06 `openspec validate workspace-first-work-item --strict` ผ่าน ผ่านเฉพาะรูปแบบ spec ยังไม่มีโค้ดหรือการทดสอบของ Sprint 1
+- ข้อสมมติใน design ที่ **รอเจ้าของยืนยัน**: (1) `member` เปลี่ยนสถานะได้เฉพาะงานของตน ส่วน owner/admin ทำได้ทุกงานและเป็นผู้สร้าง Project/งาน (2) ไม่ส่งอีเมลคำเชิญ ผู้ถูกเชิญตอบรับในแอปหลังเข้าสู่ระบบ และยังไม่บังคับยืนยันอีเมล ใช้ได้เฉพาะการพัฒนาในเครื่อง ต้องตัดสินก่อนใช้นอกเครื่อง (3) สถานะชุด Backlog, Ready, In Progress, Code Review, Testing, Done ตายตัว (4) ตอบ 404 แทน 403 เมื่อไม่ใช่สมาชิก
+- ยังไม่ได้ตรวจ: พฤติกรรมจริงของ Better Auth organization plugin 1.7.30 (ตรวจเพียงว่ามี route ในโค้ด) ตรวจเป็นงานแรกใน WFI-001
+- **งานถัดไปหนึ่งงาน: WFI-001** เปิด organization plugin และตรวจกับ PostgreSQL จริง: สร้าง Workspace, เชิญ, ตอบรับ, ปฏิเสธอีเมลไม่ตรง, นำสมาชิกออก ผ่านเมื่อบันทึกผลจริงครบทุกข้อ หรือบันทึกข้อที่ต่างจาก design ก่อนทำงานต่อ
 - เรื่องที่รอตัดสินใจ: ดู Project Plan ข้อ 10 โดยเฉพาะ license และงบ AWS
