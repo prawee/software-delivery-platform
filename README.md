@@ -12,4 +12,8 @@ pnpm install --frozen-lockfile
 
 ขั้นนี้ใช้เฉพาะ root package ไม่ต้องมี AWS credentials เมื่อเพิ่ม package ใน workspace ให้รัน `pnpm install` และเก็บ `pnpm-lock.yaml` ที่อัปเดตพร้อม manifest ในการเปลี่ยนแปลงเดียวกัน
 
+## Build จากรากโครงการ
+
+`pnpm build` เรียก Turborepo ให้รัน `build` ของแพ็กเกจที่ประกาศ script นี้ โดย build dependency ก่อนแพ็กเกจที่เรียกใช้ (`^build`) และเก็บผลลัพธ์ `dist/**` ใน cache ขณะยังไม่มีแพ็กเกจย่อยจะรายงาน 0 tasks
+
 ดู [สถานะงาน](docs/handoff/current-state.md) และ [คู่มือ AI](AGENTS.md)

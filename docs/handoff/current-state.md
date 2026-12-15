@@ -9,5 +9,6 @@
 - **FND-005 ผ่าน** บน macOS arm64: Node.js 24.21.0 LTS (Krypton) ตรงตามช่วง `^24.3.0` ของ Expo 58.1.3 และใช้ pnpm 12.21.0 ดู [วิธีติดตั้ง](../../README.md)
 - สร้าง `pnpm-lock.yaml` ด้วย `pnpm install --lockfile-only` แล้วคัดลอกเฉพาะ `.nvmrc`, `package.json`, `pnpm-workspace.yaml` และ lockfile เข้าโฟลเดอร์ใหม่ ใช้ HOME ใหม่และ environment เฉพาะ PATH, HOME, CI ไม่มี AWS credentials รัน `pnpm install --frozen-lockfile` สำเร็จ (exit 0) ไฟล์ lock ตรงกับต้นฉบับทุกไบต์ SHA-256 `b42fdf2ee30b13de78bd80fe16b6e4ec09f0c590b6db3abefe03c2f27d436fc3`
 - ผลนี้ครอบคลุม root workspace เท่านั้น ยังไม่มีแอปหรือผลทดสอบ Expo บนอุปกรณ์ ส่วน lint, typecheck และ PostgreSQL ใน scenario Fresh checkout ต้องตรวจในงานที่เกี่ยวข้องภายหลัง
-- **งานพัฒนาถัดไป: FND-006** ตั้ง Turborepo ตรวจลำดับ dependency และการเรียก task จาก root พร้อมบันทึกคำสั่งและผลจริง
+- **FND-006 ผ่าน** Turborepo 2.11.14 (MIT): `pnpm build` ที่ root เรียก Turbo ได้ แต่ยังไม่มีแพ็กเกจย่อย (0 tasks) ทดสอบในสำเนาชั่วคราวด้วย `pnpm install --frozen-lockfile` ผ่าน จากนั้นเพิ่ม `apps/client` ที่อ้าง `packages/lib` ด้วย `workspace:*` และอัปเดต lockfile เฉพาะสำเนา `pnpm build` รัน `lib:build` ก่อน `client:build` สำเร็จ 2/2 แบบ cache miss ตรวจว่า client ได้ไฟล์ผลลัพธ์จาก lib จริง
+- **งานพัฒนาถัดไป: FND-007** ตั้ง TypeScript strict และ Biome ตรวจ lint และ typecheck จาก root พร้อมบันทึกผล
 - เรื่องที่รอตัดสินใจ: ดู Project Plan ข้อ 10 โดยเฉพาะ license และงบ AWS

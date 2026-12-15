@@ -1,6 +1,6 @@
 ## 1. Workspace
 - [x] 1.1 FND-005 เลือก Node LTS/pnpm ที่รองรับ Expo ตั้ง workspace และตรวจ frozen install จากฐานสะอาด
-- [ ] 1.2 FND-006 ตั้ง Turborepo ตรวจ dependency และการเรียกงานจาก root
+- [x] 1.2 FND-006 ตั้ง Turborepo ตรวจ dependency และการเรียกงานจาก root
 - [ ] 1.3 FND-007 ตั้ง TypeScript strict และ Biome ตรวจ lint/typecheck
 
 ## 2. Clients and API
