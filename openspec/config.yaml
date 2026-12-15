@@ -1,0 +1,5 @@
+schema: spec-driven
+context: |
+  TypeScript, pnpm, Turborepo, Hono, Better Auth, PostgreSQL, React, Expo.
+  Read AGENTS.md and docs/constitution.md. Use Thai prose with OpenSpec headings.
+  Reference Blueprint section 3 for FND and AC IDs. Local development must work without AWS.
