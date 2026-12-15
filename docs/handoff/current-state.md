@@ -10,5 +10,7 @@
 - สร้าง `pnpm-lock.yaml` ด้วย `pnpm install --lockfile-only` แล้วคัดลอกเฉพาะ `.nvmrc`, `package.json`, `pnpm-workspace.yaml` และ lockfile เข้าโฟลเดอร์ใหม่ ใช้ HOME ใหม่และ environment เฉพาะ PATH, HOME, CI ไม่มี AWS credentials รัน `pnpm install --frozen-lockfile` สำเร็จ (exit 0) ไฟล์ lock ตรงกับต้นฉบับทุกไบต์ SHA-256 `b42fdf2ee30b13de78bd80fe16b6e4ec09f0c590b6db3abefe03c2f27d436fc3`
 - ผลนี้ครอบคลุม root workspace เท่านั้น ยังไม่มีแอปหรือผลทดสอบ Expo บนอุปกรณ์ ส่วน lint, typecheck และ PostgreSQL ใน scenario Fresh checkout ต้องตรวจในงานที่เกี่ยวข้องภายหลัง
 - **FND-006 ผ่าน** Turborepo 2.11.14 (MIT): `pnpm build` ที่ root เรียก Turbo ได้ แต่ยังไม่มีแพ็กเกจย่อย (0 tasks) ทดสอบในสำเนาชั่วคราวด้วย `pnpm install --frozen-lockfile` ผ่าน จากนั้นเพิ่ม `apps/client` ที่อ้าง `packages/lib` ด้วย `workspace:*` และอัปเดต lockfile เฉพาะสำเนา `pnpm build` รัน `lib:build` ก่อน `client:build` สำเร็จ 2/2 แบบ cache miss ตรวจว่า client ได้ไฟล์ผลลัพธ์จาก lib จริง
-- **งานพัฒนาถัดไป: FND-007** ตั้ง TypeScript strict และ Biome ตรวจ lint และ typecheck จาก root พร้อมบันทึกผล
+- **FND-007 ผ่าน — Sprint 0 เสร็จ 7/15 งาน** TypeScript 7.0.2 (`6fb7bf9`) และ Biome 2.6.11 (`bc93494`) ผ่าน `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint` และ `pnpm exec biome format .` โดย tsc ตรวจ `tests/types/strict.ts` จริงก่อน Turbo ซึ่งยังไม่มีแพ็กเกจย่อย
+- ในสำเนาชั่วคราวเพิ่มตัวอย่าง implicit any และ debugger พบ `TS7006` และ `noDebugger` ตามลำดับ ทั้งสองคำสั่งจบด้วย exit 1 ตามคาด PostgreSQL ใน Fresh checkout ยังรอ FND-011/014
+- **งานพัฒนาถัดไป: FND-008** เปิด React + Vite พร้อม API URL จาก environment ใช้ strict config และประกาศ typecheck ตาม README ทดสอบเชื่อมต่อ API เมื่อถึง FND-010
 - เรื่องที่รอตัดสินใจ: ดู Project Plan ข้อ 10 โดยเฉพาะ license และงบ AWS
