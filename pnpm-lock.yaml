@@ -200,6 +200,9 @@ importers:
 
   apps/mobile:
     dependencies:
+      '@platform/health':
+        specifier: workspace:*
+        version: link:../../packages/health
       expo:
         specifier: 58.1.3
         version: 58.1.3(@babel/core@7.29.19(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.19(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
@@ -219,6 +222,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@platform/health':
+        specifier: workspace:*
+        version: link:../../packages/health
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -238,6 +244,8 @@ importers:
       vite:
         specifier: 8.4.2
         version: 8.4.2(@types/node@26.6.12)(terser@5.51.4)
+
+  packages/health: {}
 
 packages:
 

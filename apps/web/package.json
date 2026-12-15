@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@platform/health": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

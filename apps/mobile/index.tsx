@@ -1,4 +1,6 @@
+import { checkHealth } from "@platform/health";
 import { registerRootComponent } from "expo";
+import { useEffect, useState } from "react";
 import { Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 
 const apiUrl = Platform.select({
@@ -7,6 +9,10 @@ const apiUrl = Platform.select({
 })?.trim();
 
 function App() {
+  const [status, setStatus] = useState("กำลังตรวจสอบ…");
+  useEffect(() => {
+    if (apiUrl) checkHealth(apiUrl).then(setStatus);
+  }, []);
   return (
     <ScrollView contentContainerStyle={styles.screen}>
       <Text style={styles.brand}>Software Delivery Platform</Text>
@@ -17,6 +23,7 @@ function App() {
         <Text style={styles.label}>
           API URL · {Platform.OS === "ios" ? "iOS" : "Android"}
         </Text>
+        {apiUrl && <Text style={styles.brand}>GET /health · {status}</Text>}
         <Text selectable style={styles.value}>
           {apiUrl || "ยังไม่ได้ตั้งค่า API URL"}
         </Text>

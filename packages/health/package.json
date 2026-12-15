@@ -1,0 +1,9 @@
+{
+  "name": "@platform/health",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}
