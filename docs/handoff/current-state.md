@@ -3,7 +3,7 @@
 15 ธันวาคม 2026 · เอกสารฉบับ 1.1 · [แผน](../../PROJECT-PLAN.md) · [สารบัญ](../INDEX.md)
 
 - FND-001–003: มี Product Vision, กฎและคู่มือ AI, สารบัญ และ ADR 001–003 แล้ว
-- FND-004: จัดทำข้อเสนอ `bootstrap-platform` สำหรับ FND-005–015 ตรวจรายละเอียดจาก [checklist](../../openspec/changes/bootstrap-platform/tasks.md)
+- FND-004: จัดทำข้อเสนอ `bootstrap-platform` สำหรับ FND-005–015 ตรวจรายละเอียดจาก [checklist](../../openspec/changes/archive/2026-12-15-bootstrap-platform/tasks.md)
 - ตรวจแล้ว: OpenSpec CLI 2.0.0 รัน `openspec validate bootstrap-platform --strict` ผ่าน ตรวจลิงก์ภายใน Markdown 31 จุด พบไฟล์ปลายทางครบ และ checklist ครอบคลุม FND-005 ถึง FND-015 อย่างละหนึ่งงาน
 - ก่อนเริ่มพัฒนา ทดสอบส่งต่อให้ Fresh Session แล้ว ระบุ FND-005 และเกณฑ์ตรวจรับได้ถูกต้องจากเอกสาร
 - **FND-005 ผ่าน** บน macOS arm64: Node.js 24.21.0 LTS (Krypton) ตรงตามช่วง `^24.3.0` ของ Expo 58.1.3 และใช้ pnpm 12.21.0 ดู [วิธีติดตั้ง](../../README.md)

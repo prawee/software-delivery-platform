@@ -121,7 +121,7 @@ React Web / Expo Mobile / CLI / AI ผ่าน MCP
 
 ## 8. ลำดับงานและเกณฑ์ตรวจรับ
 
-Sprint 0 ครอบคลุม FND-001–015 ตรวจ [Handoff](docs/handoff/current-state.md) และ [งานพัฒนา bootstrap-platform](openspec/changes/bootstrap-platform/tasks.md) ก่อนเลือกงานที่ยังไม่เสร็จ
+Sprint 0 ครอบคลุม FND-001–015 ตรวจ [Handoff](docs/handoff/current-state.md) และ [งานพัฒนา bootstrap-platform](openspec/changes/archive/2026-12-15-bootstrap-platform/tasks.md) ก่อนเลือกงานที่ยังไม่เสร็จ
 
 FND-001 เริ่มจาก [Product Vision](docs/product/vision.md) ตามด้วยกฎโครงการ เหตุผลด้านสถาปัตยกรรม และข้อเสนอ OpenSpec ใช้ [Blueprint ข้อ 3](SOFTWARE-DELIVERY-BLUEPRINT.md) เป็นเกณฑ์ตรวจรับทั้งสอง Sprint
 
