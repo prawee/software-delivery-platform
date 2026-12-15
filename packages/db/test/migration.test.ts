@@ -1,66 +1,10 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readdirSync } from "node:fs";
 import test from "node:test";
+import { cluster } from "./cluster.ts";
 
 test("empty PostgreSQL → migrate → repeat without changing data", (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "db-"));
-  const data = join(dir, "data");
-  const env = { PATH: process.env.PATH, LC_ALL: "C" };
-  const run = (cmd: string, ...args: string[]) =>
-    execFileSync(cmd, args, { env, encoding: "utf8" }).trim();
-  let started = false;
-  t.after(() => {
-    if (started) run("pg_ctl", "-D", data, "-m", "fast", "-w", "stop");
-    rmSync(dir, { recursive: true });
-  });
-  run(
-    "initdb",
-    "-D",
-    data,
-    "-U",
-    "tester",
-    "-E",
-    "UTF8",
-    "--auth-local=trust",
-    "--auth-host=reject",
-  );
-  run(
-    "pg_ctl",
-    "-D",
-    data,
-    "-l",
-    join(dir, "server.log"),
-    "-o",
-    `-h '' -k '${dir}' -p 5432`,
-    "-w",
-    "start",
-  );
-  started = true;
-  const sql = (query: string) =>
-    run(
-      "psql",
-      "-XAt",
-      "-h",
-      dir,
-      "-p",
-      "5432",
-      "-U",
-      "tester",
-      "-d",
-      "postgres",
-      "-c",
-      query,
-    );
-  const migrate = () =>
-    execFileSync(process.execPath, ["migrate.ts"], {
-      env: {
-        ...env,
-        DATABASE_URL: `postgresql://tester@localhost/postgres?host=${encodeURIComponent(dir)}`,
-      },
-    });
+  const { sql, migrate } = cluster(t);
   assert.equal(
     sql(
       "select count(*) from pg_tables where schemaname not in ('pg_catalog','information_schema')",

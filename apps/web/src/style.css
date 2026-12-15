@@ -1,3 +1,26 @@
+:where(section + section) {
+  margin-top: 1rem;
+}
+form {
+  display: grid;
+  gap: 0.6rem;
+}
+input,
+button {
+  font: inherit;
+  border: 1px solid #bdcddd;
+  padding: 0.7rem;
+  border-radius: 0.6rem;
+}
+button {
+  cursor: pointer;
+  background: #086b62;
+  color: white;
+}
+#register {
+  background: white;
+  color: #086b62;
+}
 body {
   margin: 0;
   display: grid;

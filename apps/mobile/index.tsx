@@ -1,20 +1,55 @@
 import { checkHealth } from "@platform/health";
 import { registerRootComponent } from "expo";
-import { useEffect, useState } from "react";
-import { Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState, useCallback } from "react";
+import {
+  Button,
+  TextInput,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { mobileClient } from "./session";
 
 const apiUrl = Platform.select({
   ios: process.env.EXPO_PUBLIC_IOS_API_URL,
   android: process.env.EXPO_PUBLIC_ANDROID_API_URL,
 })?.trim();
 
+const auth = apiUrl ? mobileClient(apiUrl) : null;
 function App() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [user, setUser] = useState<string | null>(null);
+  const [busy, setBusy] = useState(true);
+  const [error, setError] = useState("");
+  const check = useCallback(async (action?: () => Promise<void>) => {
+    if (!auth) return;
+    setBusy(true);
+    setError("");
+    try {
+      await action?.();
+      setPassword("");
+      const me = await auth.me();
+      setUser(me?.email ?? null);
+    } catch {
+      setError("ตรวจบัญชีไม่สำเร็จ ลองอีกครั้ง");
+    } finally {
+      setBusy(false);
+    }
+  }, []);
   const [status, setStatus] = useState("กำลังตรวจสอบ…");
   useEffect(() => {
     if (apiUrl) checkHealth(apiUrl).then(setStatus);
-  }, []);
+    void check();
+  }, [check]);
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+      contentContainerStyle={styles.screen}
+    >
       <Text style={styles.brand}>Software Delivery Platform</Text>
       <Text accessibilityRole="header" style={styles.title}>
         แอปพร้อมใช้งาน
@@ -28,6 +63,46 @@ function App() {
           {apiUrl || "ยังไม่ได้ตั้งค่า API URL"}
         </Text>
       </View>
+      {auth && (
+        <View style={styles.card}>
+          <Text>
+            {error ||
+              (busy
+                ? "กำลังตรวจสอบ…"
+                : `GET /api/v1/me · ${user ? `200 · ${user}` : "401 · กรุณาเข้าสู่ระบบ"}`)}
+          </Text>
+          {user ? (
+            <Button
+              title="ออกจากระบบ"
+              disabled={busy}
+              onPress={() => check(auth.logout)}
+            />
+          ) : (
+            <>
+              <TextInput
+                accessibilityLabel="อีเมล"
+                placeholder="อีเมล"
+                autoCapitalize="none"
+                keyboardType="email-address"
+                value={email}
+                onChangeText={setEmail}
+              />
+              <TextInput
+                accessibilityLabel="รหัสผ่าน"
+                placeholder="รหัสผ่าน"
+                secureTextEntry
+                value={password}
+                onChangeText={setPassword}
+              />
+              <Button
+                title="เข้าสู่ระบบ"
+                disabled={busy}
+                onPress={() => check(() => auth.login(email.trim(), password))}
+              />
+            </>
+          )}
+        </View>
+      )}
     </ScrollView>
   );
 }
@@ -35,6 +110,7 @@ function App() {
 const styles = StyleSheet.create({
   screen: {
     flexGrow: 1,
+    gap: 12,
     justifyContent: "center",
     paddingHorizontal: 24,
     paddingVertical: 64,
