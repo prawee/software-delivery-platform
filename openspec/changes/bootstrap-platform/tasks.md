@@ -14,5 +14,5 @@
 - [x] 3.3 FND-013 สร้าง OpenAPI contract และตรวจผล endpoint ด้วย SDK ทั้งสอง client
 
 ## 4. Verification
-- [ ] 4.1 FND-014 จัดทำ Docker Compose และ README ทวนการติดตั้งโดยไม่มี AWS credentials
+- [x] 4.1 FND-014 จัดทำ Docker Compose และ README ทวนการติดตั้งโดยไม่มี AWS credentials
 - [ ] 4.2 FND-015 ตั้ง CI ตรวจ spec, lint, types, tests ทวนกรณีผ่านและล้มเหลว บันทึกผลลง handoff

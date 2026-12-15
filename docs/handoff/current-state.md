@@ -34,11 +34,15 @@
   - Android Emulator API 36 ผ่าน Expo Go และ SecureStore ที่ API `10.0.2.2:3000` ตรวจ UI Automator ได้ 401 → 200 ตรงบัญชี → 401 แม้รอบแรก health เกินเวลา รอบซ้ำ health ผ่านด้วย
 - ตรวจหลังออกเหลือ 0 session ลบสคริปต์ชั่วคราวก่อน build ไม่ได้ทดสอบกรอกฟอร์มผ่าน UI หรือมือถือจริง `pnpm --filter @platform/api test` ผ่าน 2/2 รวมตรวจใช้ cookie และ bearer เดิมหลังเพิกถอนแล้วได้ 401 และ `pnpm --filter @platform/db test` ผ่าน 1/1
 - ผ่าน frozen install, Expo install --check, typecheck 6/6, lint, format, build 3/3 และ OpenSpec strict ใช้ skipLibCheck ใน API เพราะ declaration ของ Better Auth อ้าง bun:sqlite แต่ยังตรวจโค้ดแอปแบบ strict
-- **FND-013 ผ่าน — Sprint 0 เสร็จ 13/15 งาน (86.7%)** `develop` · `bootstrap-platform` · `5135ede` เปิด `/openapi.json` เมื่อเปิด Better Auth ตรวจด้วย curl พบ OpenAPI 3.0.3 สำหรับ `GET /api/v1/me` รองรับ cookie หรือ bearer ใช้ Zod จาก `@platform/contracts` ร่วมกันระหว่าง Hono และ `@platform/sdk` โดย `@platform/auth-client` เรียก SDK ภายใน `me()` ดู [README](../../README.md)
+- **FND-013 ผ่าน** `develop` · `bootstrap-platform` · `5135ede` เปิด `/openapi.json` เมื่อเปิด Better Auth ตรวจด้วย curl พบ OpenAPI 3.0.3 สำหรับ `GET /api/v1/me` รองรับ cookie หรือ bearer ใช้ Zod จาก `@platform/contracts` ร่วมกันระหว่าง Hono และ `@platform/sdk` โดย `@platform/auth-client` เรียก SDK ภายใน `me()` ดู [README](../../README.md)
 - ใช้สคริปต์ชั่วคราวเรียก `auth.sdk.getMe()` ก่อนเข้า → หลังเข้า → หลังออก ได้ `401 Unauthorized → 200 matched → 401 Unauthorized` แยกตามหลักฐานด้านล่าง ตรวจ id และ email ตรงกับบัญชีเดียวกันใน PostgreSQL หลังออกเหลือ 0 session
   - Web ที่ `127.0.0.1:5174` ตรวจ browser snapshot ผ่าน cookie ครบ 3 สถานะ
   - iOS Simulator 26.5 ใน Expo Go ตรวจ AXe ที่ API `127.0.0.1:3000` ผ่าน SecureStore ครบ 3 สถานะ
   - Android Emulator API 36 ใน Expo Go ตรวจ UI Automator ที่ API `10.0.2.2:3000` ผ่าน SecureStore ครบ 3 สถานะ
 - ลบสคริปต์ก่อน build ไม่ได้ตรวจฟอร์ม E2E หรือมือถือจริง ผ่าน `pnpm --filter @platform/sdk test` 2/2 รวมปฏิเสธ 401 ที่มีข้อมูลผู้ใช้, `pnpm --filter @platform/api test` 2/2 รวมตรวจ OpenAPI, frozen install, typecheck 8/8, lint, format, build 3/3 และ OpenSpec strict
-- **งานพัฒนาถัดไป: FND-014** จัดทำ Docker Compose และ README ตรวจติดตั้งจาก checkout สะอาดโดยไม่มี AWS credentials ให้ PostgreSQL พร้อมใช้ lockfile ไม่เปลี่ยนและ lint/typecheck ผ่าน
+- **FND-014 ผ่าน — Sprint 0 เสร็จ 14/15 งาน (93.3%)** `develop` · `bootstrap-platform` · `ec19bee` เพิ่ม [compose.yaml](../../compose.yaml) และ [วิธีเริ่มระบบ](../../README.md) ใช้ PostgreSQL 16.16 เปิดเฉพาะ loopback ค่าเริ่มต้น 5433 ตรวจ `SELECT 1` ผ่าน TCP ด้วยบัญชีฐานจริง
+- บน macOS Docker 29.10.1 Compose 5.8.1 ทดสอบจาก clone ใหม่ ใช้ HOME ใหม่ไม่มี AWS credentials เชื่อมปลั๊กอิน Compose ของเครื่องเข้า HOME ทดสอบและระบุ Docker socket ผ่าน `DOCKER_HOST` ผ่าน `pnpm install --frozen-lockfile` (lockfile ไม่เปลี่ยน), `pnpm lint` 64 ไฟล์ และ `pnpm typecheck` 8/8 ไม่ใช้ Turbo cache
+- ทดสอบแยกที่ `127.0.0.1:55431` เริ่มด้วย `docker compose up -d --wait postgres` ได้ healthy มี 0 ตารางผู้ใช้ รัน `pnpm --filter @platform/db migrate` ได้ account, session, user, verification ทดสอบ `down` แล้ว `up` ด้วย volume เดิม ผ่าน healthy อีกครั้ง รัน migration ซ้ำ id/hash เดิม 2 รายการและค่า 42 ยังอยู่
+- ทดสอบ Hono ใน process ผ่าน `app.request` กับ Docker DB: `/api/v1/me` ได้ 401 → สมัครบัญชี → 200 พร้อม email ตรงกัน ลบ container, network และ volume เฉพาะโปรเจกต์ทดสอบแล้ว
+- **งานพัฒนาถัดไป: FND-015** ตั้ง CI ตรวจ spec, lint, types และ tests ทวนกรณีผ่านและล้มเหลวพร้อมบันทึกหลักฐาน
 - เรื่องที่รอตัดสินใจ: ดู Project Plan ข้อ 10 โดยเฉพาะ license และงบ AWS
