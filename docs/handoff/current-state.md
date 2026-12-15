@@ -1,0 +1,13 @@
+# สถานะส่งต่องาน — Sprint 0
+
+15 ธันวาคม 2026 · เอกสารฉบับ 1.1 · [แผน](../../PROJECT-PLAN.md) · [สารบัญ](../INDEX.md)
+
+- FND-001–003: มี Product Vision, กฎและคู่มือ AI, สารบัญ และ ADR 001–003 แล้ว
+- FND-004: จัดทำข้อเสนอ `bootstrap-platform` สำหรับ FND-005–015 ตรวจรายละเอียดจาก [checklist](../../openspec/changes/bootstrap-platform/tasks.md)
+- ตรวจแล้ว: OpenSpec CLI 2.0.0 รัน `openspec validate bootstrap-platform --strict` ผ่าน ตรวจลิงก์ภายใน Markdown 31 จุด พบไฟล์ปลายทางครบ และ checklist ครอบคลุม FND-005 ถึง FND-015 อย่างละหนึ่งงาน
+- ก่อนเริ่มพัฒนา ทดสอบส่งต่อให้ Fresh Session แล้ว ระบุ FND-005 และเกณฑ์ตรวจรับได้ถูกต้องจากเอกสาร
+- **FND-005 ผ่าน** บน macOS arm64: Node.js 24.21.0 LTS (Krypton) ตรงตามช่วง `^24.3.0` ของ Expo 58.1.3 และใช้ pnpm 12.21.0 ดู [วิธีติดตั้ง](../../README.md)
+- สร้าง `pnpm-lock.yaml` ด้วย `pnpm install --lockfile-only` แล้วคัดลอกเฉพาะ `.nvmrc`, `package.json`, `pnpm-workspace.yaml` และ lockfile เข้าโฟลเดอร์ใหม่ ใช้ HOME ใหม่และ environment เฉพาะ PATH, HOME, CI ไม่มี AWS credentials รัน `pnpm install --frozen-lockfile` สำเร็จ (exit 0) ไฟล์ lock ตรงกับต้นฉบับทุกไบต์ SHA-256 `b42fdf2ee30b13de78bd80fe16b6e4ec09f0c590b6db3abefe03c2f27d436fc3`
+- ผลนี้ครอบคลุม root workspace เท่านั้น ยังไม่มีแอปหรือผลทดสอบ Expo บนอุปกรณ์ ส่วน lint, typecheck และ PostgreSQL ใน scenario Fresh checkout ต้องตรวจในงานที่เกี่ยวข้องภายหลัง
+- **งานพัฒนาถัดไป: FND-006** ตั้ง Turborepo ตรวจลำดับ dependency และการเรียก task จาก root พร้อมบันทึกคำสั่งและผลจริง
+- เรื่องที่รอตัดสินใจ: ดู Project Plan ข้อ 10 โดยเฉพาะ license และงบ AWS
