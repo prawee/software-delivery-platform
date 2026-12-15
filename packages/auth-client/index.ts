@@ -1,4 +1,6 @@
 import { createSdk } from "@platform/sdk";
+import { workspaceClient } from "./workspace.ts";
+export { WorkspaceError } from "./workspace.ts";
 type Store = {
   read: () => Promise<string | null>;
   write: (value: string) => Promise<void>;
@@ -26,6 +28,7 @@ export function authClient(url: string, store?: Store) {
     });
   return {
     sdk,
+    workspace: workspaceClient(base, transport, store?.clear),
     async me() {
       const response = await sdk.getMe();
       if (response.status === 401) {

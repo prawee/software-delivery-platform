@@ -1,5 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": [], "target": "ES2022" },
+  "compilerOptions": {
+    "types": [],
+    "target": "ES2022",
+    "rewriteRelativeImportExtensions": true
+  },
   "include": ["index.ts"]
 }

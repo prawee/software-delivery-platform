@@ -1,7 +1,7 @@
 ## 1. Workspace และสมาชิก (spec: workspace-membership)
 - [x] 1.1 WFI-001 เปิด organization plugin ตรวจกับ PostgreSQL จริงว่า signup ใน dev ได้ `emailVerified=true` สร้าง Workspace เชิญ ปฏิเสธบัญชีอีเมลไม่ตรง B เห็นและตอบรับสำเร็จเป็น member และนำสมาชิกออกได้ บันทึกผลจริงก่อนทำต่อ
 - [x] 1.2 WFI-002 เพิ่ม Drizzle schema และ migration `0002` สำหรับ organization, member, invitation, `session.activeOrganizationId` ตรวจจากฐานว่างและรันซ้ำ
-- [ ] 1.3 WFI-003 ครอบ endpoint organization ตาม method และรูปแบบผลจริงใน design ข้อ 1 ใน `@platform/auth-client` สำหรับ Web และ Expo
+- [x] 1.3 WFI-003 ครอบ endpoint organization ตาม method และรูปแบบผลจริงใน design ข้อ 1 ใน `@platform/auth-client` สำหรับ Web และ Expo
 
 ## 2. ข้อมูลงานและความปลอดภัยข้าม Workspace (spec: work-items, tenant-isolation)
 - [ ] 2.1 WFI-004 migration `0003` สำหรับ project, work_item, status_transition, operation, outbox_event พร้อม FK แบบรวม ทดสอบว่า PostgreSQL ปฏิเสธแถวข้าม Workspace
