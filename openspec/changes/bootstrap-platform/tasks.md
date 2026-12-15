@@ -10,7 +10,7 @@
 
 ## 3. Data and sessions
 - [x] 3.1 FND-011 เตรียม PostgreSQL ทดสอบในเครื่องและตรวจ Drizzle migration จากฐานว่าง
-- [ ] 3.2 FND-012 เชื่อม Better Auth กับ Web และ Expo ตรวจ session ทั้งมีและไม่มีสิทธิ์
+- [x] 3.2 FND-012 เชื่อม Better Auth กับ Web และ Expo ตรวจ session ทั้งมีและไม่มีสิทธิ์
 - [ ] 3.3 FND-013 สร้าง OpenAPI contract และตรวจผล endpoint ด้วย SDK ทั้งสอง client
 
 ## 4. Verification

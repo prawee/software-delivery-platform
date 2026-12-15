@@ -20,6 +20,21 @@ pnpm install --frozen-lockfile
 
 เมื่อแก้ `packages/db/schema.ts` ให้รัน `pnpm --filter @platform/db generate` ตรวจ SQL และทดสอบก่อน commit ทั้ง `packages/db/migrations/` รวมถึง `meta/` พร้อม schema
 
+## เข้าสู่ระบบด้วย Better Auth
+
+กำหนด `DATABASE_URL` ของฐานพัฒนาใน shell ฝั่ง API แล้วรัน `pnpm --filter @platform/db migrate` ให้ครบ กำหนด `BETTER_AUTH_SECRET` เป็นค่าสุ่มอย่างน้อย 32 ตัวอักษร (เก็บไว้ฝั่ง server เท่านั้น) ตัวอย่างสำหรับทดสอบชั่วคราว:
+
+```sh
+export BETTER_AUTH_SECRET="$(openssl rand -hex 32)"
+export BETTER_AUTH_URL=http://127.0.0.1:3000
+export WEB_ORIGIN=http://127.0.0.1:5173
+pnpm --filter @platform/api dev
+```
+
+ถ้าไม่ตั้งทั้ง `DATABASE_URL` และ `BETTER_AUTH_SECRET` จะเปิดเฉพาะ health เท่านั้น เปิดเว็บที่ origin ตรงกับ `WEB_ORIGIN` รวมพอร์ต ใช้ `127.0.0.1` ทั้ง Web และ API เพื่อส่ง cookie ข้ามพอร์ต สมัครบัญชีทดสอบจากเว็บ ออกจากระบบแล้วเข้าสู่ระบบด้วยบัญชีเดียวกันจากเว็บและ Expo ทั้งสองระบบ
+
+ตรวจ `GET /api/v1/me` ก่อนเข้าและหลังออกต้องได้ 401 เมื่อเข้าสำเร็จต้องได้ 200 พร้อม `id` และ `email` ของบัญชีเดียวกัน Web ใช้ HttpOnly cookie ส่วน Expo ใช้ signed bearer ของ Better Auth เก็บใน SecureStore แยกตาม API URL ทดสอบ API ด้วย `pnpm --filter @platform/api test` ต้องมี PostgreSQL CLI ตามหัวข้อด้านบน
+
 ## เปิด Hono API และตรวจการเชื่อมต่อ
 
 เปิด `pnpm --filter @platform/api dev` ในเทอร์มินัลแยก (ค่าเริ่มต้น `HOST=127.0.0.1` และ `PORT=3000`) ตรวจด้วย `curl -i http://127.0.0.1:3000/health` ต้องได้ HTTP 200 และ `{"status":"ok"}` ทดสอบ route ด้วย `pnpm --filter @platform/api test`
