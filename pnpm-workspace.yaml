@@ -4,3 +4,5 @@ packages:
   - 'functions/*'
   - 'adapters/*/*'
   - 'infrastructure/aws'
+allowBuilds:
+  esbuild: false

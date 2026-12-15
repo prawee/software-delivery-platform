@@ -14,6 +14,13 @@ Web and Expo clients SHALL reach the configured Hono API.
 - **WHEN** เว็บและ Expo เรียก GET /health ที่ API URL ของสภาพแวดล้อมทดสอบ
 - **THEN** แต่ละ client ได้ HTTP 200 และบันทึกผลแยก Web, iOS, Android
 
+### Requirement: PostgreSQL migrations
+Drizzle SHALL initialize an empty PostgreSQL database from committed migrations.
+
+#### Scenario: Isolated database (FND-011)
+- **WHEN** รัน migration บน PostgreSQL ว่างที่แยกจากฐานจริง แล้วรันซ้ำ
+- **THEN** พบ schema ของระบบและประวัติ migration ครบ โดยรอบซ้ำไม่เพิ่มประวัติและข้อมูลเดิมยังอยู่
+
 ### Requirement: Session enforcement
 The API SHALL validate Better Auth sessions on a protected endpoint documented in OpenAPI.
 
