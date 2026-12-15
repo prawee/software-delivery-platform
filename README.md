@@ -12,6 +12,31 @@ pnpm install --frozen-lockfile
 
 ติดตั้งได้โดยไม่ต้องมี AWS credentials เมื่อเพิ่ม package ใน workspace ให้รัน `pnpm install` และเก็บ `pnpm-lock.yaml` ที่อัปเดตพร้อม manifest ในการเปลี่ยนแปลงเดียวกัน
 
+## เริ่ม PostgreSQL ด้วย Docker Compose (เครื่องพัฒนา)
+
+ใช้ Docker พร้อม Compose ที่รองรับ `up --wait` และ OpenSSL จาก root บน macOS/Linux สร้างไฟล์รหัสผ่านเฉพาะเครื่องครั้งแรก (Git ข้าม `.env.*` อยู่แล้ว):
+
+```sh
+(umask 077; set -C; openssl rand -hex 32 > .env.postgres)
+```
+
+ทุกครั้งที่เปิดเทอร์มินัลฝั่ง server ให้โหลดค่าเดิม เลือกพอร์ตอื่นแทน 5433 ได้ถ้าชนกับบริการในเครื่อง:
+
+```sh
+export POSTGRES_PASSWORD="$(cat .env.postgres)"
+export POSTGRES_PORT=5433
+export DATABASE_URL="postgresql://platform:${POSTGRES_PASSWORD}@127.0.0.1:${POSTGRES_PORT}/platform"
+docker compose up -d --wait postgres
+docker compose ps
+pnpm --filter @platform/db migrate
+pnpm lint
+pnpm typecheck
+```
+
+รอ `healthy` จากการเชื่อมต่อ TCP และรัน `SELECT 1` ด้วยบัญชีของฐาน `platform` ก่อน migrate จากนั้นเริ่ม API ตามหัวข้อ Better Auth ในเทอร์มินัลเดิม ไม่ต้องติดตั้ง PostgreSQL บน host เพื่อรันขั้นตอนนี้
+
+หยุดด้วย `docker compose down` ข้อมูลยังอยู่ใน volume `postgres-data` ให้เก็บ `.env.postgres` ไว้ใช้ต่อ เพราะ PostgreSQL ตั้งรหัสผ่านตอนสร้างฐานครั้งแรกเท่านั้น หากต้องการทดสอบฐานว่างโดยไม่แตะข้อมูลเดิม ให้ตั้ง `COMPOSE_PROJECT_NAME` เป็นชื่อใหม่และเลือกพอร์ตว่างก่อนเริ่ม ใช้ `docker compose down -v` เฉพาะในโปรเจกต์ทดสอบที่ต้องการลบข้อมูลทั้งหมด
+
 ## PostgreSQL และ Drizzle
 
 ทดสอบจาก root ด้วย `pnpm --filter @platform/db test` บน macOS หรือ Linux โดยใช้บัญชีที่ไม่ใช่ root และมี `initdb`, `pg_ctl`, `psql` ใน PATH (ตรวจแล้วกับ PostgreSQL 16.16) ระบบสร้างคลัสเตอร์ชั่วคราวผ่าน Unix socket แยกจาก `DATABASE_URL` ตรวจฐานว่าง รัน migration สองครั้ง ตรวจประวัติและข้อมูล แล้วหยุดและลบคลัสเตอร์ทดสอบ
