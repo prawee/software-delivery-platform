@@ -47,6 +47,8 @@ pnpm typecheck
 
 ## เข้าสู่ระบบด้วย Better Auth
 
+สำหรับ Sprint 1 ใช้ฐานทดสอบแยกในเครื่อง รัน migration ถึง `0002` แล้วเริ่มด้วย `NODE_ENV=development pnpm --filter @platform/api dev` บน loopback เท่านั้น จึงเปิด `/api/auth/organization/*` (อยู่นอก OpenAPI) และตั้ง `emailVerified=true` ให้บัญชีใหม่โดยไม่พิสูจน์อีเมล บัญชีเดิมที่ยังไม่ยืนยันจะรับคำเชิญไม่ได้ ห้ามใช้ฐานนี้หรือ hook นี้นอกเครื่อง
+
 กำหนด `DATABASE_URL` ของฐานพัฒนาใน shell ฝั่ง API แล้วรัน `pnpm --filter @platform/db migrate` ให้ครบ กำหนด `BETTER_AUTH_SECRET` เป็นค่าสุ่มอย่างน้อย 32 ตัวอักษร (เก็บไว้ฝั่ง server เท่านั้น) ตัวอย่างสำหรับทดสอบชั่วคราว:
 
 ```sh

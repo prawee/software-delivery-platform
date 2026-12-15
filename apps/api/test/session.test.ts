@@ -49,6 +49,7 @@ test("cookie and signed bearer identify the same account until revoked", async (
       password,
     });
     assert.equal(signup.status, 200);
+    assert.equal(sql('select "emailVerified" from platform."user"'), "f");
     assert.equal(signup.headers.has("set-auth-token"), false);
     const cookie = signup.headers.get("set-cookie");
     assert.match(cookie ?? "", /httponly/i);

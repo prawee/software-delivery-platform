@@ -2,12 +2,10 @@ import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import test from "node:test";
 import { Hono } from "hono";
-import { getMigrations } from "better-auth/db/migration";
-import { organization } from "better-auth/plugins/organization";
 import { cluster } from "../../../packages/db/test/cluster.ts";
 import { mountAuth } from "../src/app.ts";
 
-// WFI-001 temporary probe: Better Auth organization plugin against real PostgreSQL.
+// Exercise only the checked-in Drizzle migrations, without plugin auto-migration.
 test("organization plugin: create, invite, accept, reject wrong email, remove", async (t) => {
   const { connectionString, migrate, sql } = cluster(t);
   migrate();
@@ -67,11 +65,6 @@ test("organization plugin: create, invite, accept, reject wrong email, remove", 
       'select m."role" from platform."member" m join platform."organization" o on o.id = m."organizationId" order by m."role"',
     ).split("\n");
   try {
-    const migration = await getMigrations({
-      database: pool,
-      plugins: [organization()],
-    });
-    await migration.runMigrations();
     const a = await signUp("alice");
     const b = await signUp("bob");
     const c = await signUp("carol");
@@ -199,7 +192,9 @@ test("organization plugin: create, invite, accept, reject wrong email, remove", 
     assert.deepEqual(members(), ["owner"]);
     console.log("reject-invitation → 200, invitation rejected, no member");
 
-    // 7. Tables created by the plugin.
+    // Verify that a repeat migration preserves the workspace.
+    migrate();
+    assert.deepEqual(members(), ["owner"]);
     console.log(
       "tables:",
       sql(
