@@ -37,6 +37,10 @@ jobs:
         run: |
           echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
           /usr/lib/postgresql/16/bin/initdb --version
+      - name: Domain tests
+        run: pnpm --filter @platform/domain --fail-if-no-match test
+      - name: Application tests
+        run: pnpm --filter @platform/application --fail-if-no-match test
       - name: Migration
         run: pnpm --filter @platform/db --fail-if-no-match test
       - name: API tests

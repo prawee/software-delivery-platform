@@ -49,7 +49,7 @@ pnpm typecheck
 
 หลังเข้าสู่ระบบ ใช้ `auth.workspace` จาก `authClient(apiUrl)` บน Web หรือ `mobileClient(apiUrl)` บน Expo ได้เหมือนกัน เรียก `create(name, slug)`, `list()`, `get(id)`, `getActiveMember()`, `listMembers(id)`, `inviteMember(id, email)`, `removeMember(id, memberIdOrEmail)` โดย `id` คือ Workspace ID ส่วน `getActiveMember()` อ้าง Workspace ที่ active ใน session เท่านั้น ผู้รับใช้ `listInvitations()` โดยไม่ส่งอีเมล แล้ว `acceptInvitation(invitationId)` หรือ `rejectInvitation(invitationId)` หาก HTTP ไม่สำเร็จตรวจ `WorkspaceError.status` และ `.code` ได้
 
-สำหรับ Sprint 1 ใช้ฐานทดสอบแยกในเครื่อง รัน migration ถึง `0002` แล้วเริ่มด้วย `NODE_ENV=development pnpm --filter @platform/api dev` บน loopback เท่านั้น จึงเปิด `/api/auth/organization/*` (อยู่นอก OpenAPI) และตั้ง `emailVerified=true` ให้บัญชีใหม่โดยไม่พิสูจน์อีเมล บัญชีเดิมที่ยังไม่ยืนยันจะรับคำเชิญไม่ได้ ห้ามใช้ฐานนี้หรือ hook นี้นอกเครื่อง
+สำหรับ Sprint 1 ใช้ฐานทดสอบแยกในเครื่อง รัน migration ให้ครบถึง `0003` แล้วเริ่มด้วย `NODE_ENV=development pnpm --filter @platform/api dev` บน loopback เท่านั้น จึงเปิด `/api/auth/organization/*` (อยู่นอก OpenAPI) และตั้ง `emailVerified=true` ให้บัญชีใหม่โดยไม่พิสูจน์อีเมล บัญชีเดิมที่ยังไม่ยืนยันจะรับคำเชิญไม่ได้ ห้ามใช้ฐานนี้หรือ hook นี้นอกเครื่อง
 
 กำหนด `DATABASE_URL` ของฐานพัฒนาใน shell ฝั่ง API แล้วรัน `pnpm --filter @platform/db migrate` ให้ครบ กำหนด `BETTER_AUTH_SECRET` เป็นค่าสุ่มอย่างน้อย 32 ตัวอักษร (เก็บไว้ฝั่ง server เท่านั้น) ตัวอย่างสำหรับทดสอบชั่วคราว:
 
@@ -63,6 +63,16 @@ pnpm --filter @platform/api dev
 ถ้าไม่ตั้งทั้ง `DATABASE_URL` และ `BETTER_AUTH_SECRET` จะเปิดเฉพาะ health เท่านั้น เปิดเว็บที่ origin ตรงกับ `WEB_ORIGIN` รวมพอร์ต ใช้ `127.0.0.1` ทั้ง Web และ API เพื่อส่ง cookie ข้ามพอร์ต สมัครบัญชีทดสอบจากเว็บ ออกจากระบบแล้วเข้าสู่ระบบด้วยบัญชีเดียวกันจากเว็บและ Expo ทั้งสองระบบ
 
 ตรวจ `GET /api/v1/me` ก่อนเข้าและหลังออกต้องได้ 401 เมื่อเข้าสำเร็จต้องได้ 200 พร้อม `id` และ `email` ของบัญชีเดียวกัน Web ใช้ HttpOnly cookie ส่วน Expo ใช้ signed bearer ของ Better Auth เก็บใน SecureStore แยกตาม API URL ทดสอบ API ด้วย `pnpm --filter @platform/api test` ต้องมี PostgreSQL CLI ตามหัวข้อด้านบน
+
+## Workspace, Project และงาน (Sprint 1)
+
+ลำดับใช้งานบนเว็บ: สมัครบัญชี → สร้าง Workspace (ผู้สร้างเป็น `owner`) → สร้าง Project → เชิญสมาชิกด้วยอีเมล → ผู้รับสมัครหรือเข้าสู่ระบบด้วยอีเมลนั้นและตอบรับ → `owner`/`admin` สร้างงานและมอบหมายให้สมาชิก ได้ `Ready` (ไม่มีผู้รับผิดชอบได้ `Backlog`) ผู้ถูกมอบหมายเปิด Expo เห็นงานในหน้า My Work และเปลี่ยนสถานะได้ เว็บแสดงสถานะและประวัติ (เวลา UTC ผู้แก้ สถานะเดิมและใหม่) หลังโหลดใหม่
+
+สิทธิ์: `owner`/`admin` สร้าง Project สร้างและมอบหมายงาน และเปลี่ยนสถานะงานใดก็ได้ `member` อ่านงานและเปลี่ยนสถานะได้เฉพาะงานที่ตนรับผิดชอบ คนนอก Workspace หรือผู้ถูกนำออกได้ 404 ทุก route สถานะมี `Backlog`, `Ready`, `In Progress`, `Code Review`, `Testing`, `Done` เปลี่ยนเป็นสถานะอื่นในชุดได้ ซ้ำสถานะเดิมได้ 422 ทุกคำขอเปลี่ยนสถานะต้องส่ง `operationId` (UUID) และ `expectedVersion` (งานใหม่เริ่ม 1) ส่งซ้ำด้วย `operationId` เดิมและเนื้อหาเดิมได้ผลเดิมโดยไม่เกิดการเปลี่ยนซ้ำ ส่งเนื้อหาต่างได้ 409 เช่นเดียวกับ `expectedVersion` ที่ล้าสมัย ผลของ operation ผูกกับผู้ส่ง จึงใช้ซ้ำข้ามผู้ใช้ไม่ได้
+
+Expo Android Emulator: ถ้าเปิด Expo Go ด้วย `exp://10.0.2.2:8081` แล้วขึ้น "Something went wrong" ให้รัน `adb reverse tcp:8081 tcp:8081` และ `adb reverse tcp:3000 tcp:3000` แล้วเปิด `exp://127.0.0.1:8081` (ผลตรวจใน Sprint 1 ใช้วิธีนี้ ค่าเริ่มต้น `10.0.2.2:3000` ใน `.env.example` ยังใช้ได้เมื่อ Metro เชื่อมต่อได้ตามปกติ)
+
+ตัวอย่างและเอกสารรายละเอียดอยู่ที่ OpenAPI (`/openapi.json`) หลักฐานการตรวจ Web, iOS และ Android ดู [สถานะงาน](docs/handoff/current-state.md) ซึ่งตรวจด้วย Simulator/Emulator และ headless Chrome ยังไม่ได้ทดสอบบนโทรศัพท์จริง
 
 ## OpenAPI และ SDK กลาง
 
@@ -110,6 +120,8 @@ pnpm exec openspec validate --all --strict --no-interactive
 pnpm lint
 pnpm exec biome format .
 pnpm typecheck
+pnpm --filter @platform/domain --fail-if-no-match test
+pnpm --filter @platform/application --fail-if-no-match test
 pnpm --filter @platform/db --fail-if-no-match test
 pnpm --filter @platform/api --fail-if-no-match test
 pnpm --filter @platform/sdk --fail-if-no-match test
