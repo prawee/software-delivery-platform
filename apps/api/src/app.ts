@@ -6,6 +6,7 @@ import { betterAuth } from "better-auth";
 import { bearer } from "better-auth/plugins/bearer";
 import { organization } from "better-auth/plugins/organization";
 import { Pool } from "pg";
+import { mountWork } from "./work.ts";
 
 export const app = new Hono();
 
@@ -89,6 +90,11 @@ export function mountAuth(
       const { id, email } = session.user;
       return c.json({ id, email }, 200);
     },
+  );
+  mountWork(
+    api,
+    database,
+    async (headers) => (await auth.api.getSession({ headers }))?.user.id,
   );
   api.doc("/openapi.json", {
     openapi: "3.0.3",

@@ -12,7 +12,7 @@
   - WFI-006 ทดสอบต่าง actor ใช้ operation ID เดียวกันใน Workspace เดียวกัน ไม่ replay ข้ามคน บันทึกผลเทียบ AC-05 (ผู้ใช้เดิม)
 
 ## 3. API และ contract
-- [ ] 3.1 WFI-007 เพิ่ม Zod contract, route Hono/OpenAPI และเมธอด `@platform/sdk` สำหรับ project, work item, ประวัติ, สถานะ และ `GET /me/work-items` ตรวจสถานะ 401/403/404/409/422
+- [x] 3.1 WFI-007 เพิ่ม Zod contract, route Hono/OpenAPI และเมธอด `@platform/sdk` สำหรับ project, work item, ประวัติ, สถานะ และ `GET /me/work-items` ตรวจสถานะ 401/403/404/409/422
   - WFI-007 ระบุใน contract ว่างานใหม่มี `version: 1` client ต้องส่ง `expectedVersion: 1` ครั้งแรก
 - [ ] 3.2 WFI-008 ชุดทดสอบ API ครบ AC-01, AC-03, AC-04, AC-05 รวมผู้ใช้นอก Workspace การส่ง ID ข้าม path สมาชิกที่ถูกนำออก และ OpenAPI ตรงกับ endpoint
 

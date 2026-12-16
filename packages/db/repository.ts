@@ -180,30 +180,26 @@ export function repository(pool: Pool): Repository {
               toStatus: status,
               version,
             };
-            await tx
-              .insert(transition)
-              .values({
-                id: randomUUID(),
-                workspaceId,
-                actorId,
-                operationId,
-                workItemId: item.id,
-                fromStatus: item.status,
-                toStatus: status,
-                occurredAt,
-              });
-            await tx
-              .insert(outbox)
-              .values({
-                id: randomUUID(),
-                workspaceId,
-                actorId,
-                correlationId: operationId,
-                occurredAt,
-                type: "work_item.status_changed",
-                version: 1,
-                payload,
-              });
+            await tx.insert(transition).values({
+              id: randomUUID(),
+              workspaceId,
+              actorId,
+              operationId,
+              workItemId: item.id,
+              fromStatus: item.status,
+              toStatus: status,
+              occurredAt,
+            });
+            await tx.insert(outbox).values({
+              id: randomUUID(),
+              workspaceId,
+              actorId,
+              correlationId: operationId,
+              occurredAt,
+              type: "work_item.status_changed",
+              version: 1,
+              payload,
+            });
             await tx
               .update(operation)
               .set({ responseStatus: 200, responseBody: result })

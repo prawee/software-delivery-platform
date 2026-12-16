@@ -63,6 +63,7 @@ export function workService(repo: Repository) {
     });
   }
   return {
+    checkMembership: (scope: Scope) => scoped(scope, async () => undefined),
     mine: (actorId: string) => repo.mine(actorId),
     projects: (scope: Scope) => scoped(scope, (tx) => tx.projects()),
     items: (scope: Scope) => scoped(scope, (tx) => tx.items()),
