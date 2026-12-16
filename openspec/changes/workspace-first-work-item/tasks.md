@@ -7,7 +7,7 @@
 - [x] 2.1 WFI-004 migration `0003` สำหรับ project, work_item, status_transition, operation, outbox_event พร้อม FK แบบรวม ทดสอบว่า PostgreSQL ปฏิเสธแถวข้าม Workspace
 - [x] 2.2 WFI-005 `packages/domain` และ `packages/application`: ชุดสถานะ กฎเปลี่ยนสถานะ สิทธิ์ตามบทบาท use case สร้างงาน มอบหมาย เปลี่ยนสถานะ พร้อม unit test ที่ไม่พึ่ง Hono/Drizzle
   - ตรวจใน application/domain ว่า `member` สร้าง Project ไม่ได้ (403 และไม่มีแถวใหม่) ไม่พึ่ง plugin
-- [ ] 2.3 WFI-006 เพิ่ม Drizzle repository และ transaction เปลี่ยนสถานะ (state, history, outbox, operation) ทดสอบกับ PostgreSQL ชั่วคราว รวมคำขอซ้ำ คำขอพร้อมกัน version ชน และ rollback
+- [x] 2.3 WFI-006 เพิ่ม Drizzle repository และ transaction เปลี่ยนสถานะ (state, history, outbox, operation) ทดสอบกับ PostgreSQL ชั่วคราว รวมคำขอซ้ำ คำขอพร้อมกัน version ชน และ rollback
 
   - WFI-006 ทดสอบต่าง actor ใช้ operation ID เดียวกันใน Workspace เดียวกัน ไม่ replay ข้ามคน บันทึกผลเทียบ AC-05 (ผู้ใช้เดิม)
 

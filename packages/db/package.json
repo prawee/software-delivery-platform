@@ -2,6 +2,7 @@
   "name": "@platform/db",
   "private": true,
   "type": "module",
+  "exports": "./repository.ts",
   "scripts": {
     "generate": "drizzle-kit generate",
     "migrate": "node migrate.ts",
@@ -9,6 +10,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@platform/application": "workspace:*",
+    "@platform/domain": "workspace:*",
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1"
   },
