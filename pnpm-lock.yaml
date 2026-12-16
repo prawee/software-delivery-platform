@@ -275,6 +275,12 @@ importers:
         specifier: 8.4.2
         version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
 
+  packages/application:
+    dependencies:
+      '@platform/domain':
+        specifier: workspace:*
+        version: link:../domain
+
   packages/auth-client:
     dependencies:
       '@platform/sdk':
@@ -305,6 +311,8 @@ importers:
       drizzle-kit:
         specifier: 0.31.11
         version: 0.31.11
+
+  packages/domain: {}
 
   packages/health: {}
 
