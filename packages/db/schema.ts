@@ -1,4 +1,10 @@
+import { sql } from "drizzle-orm";
 import {
+  check,
+  foreignKey,
+  integer,
+  jsonb,
+  primaryKey,
   boolean,
   index,
   pgSchema,
@@ -106,3 +112,95 @@ export const invitation = platform.table(
   },
   (t) => [index().on(t.organizationId), index().on(t.email)],
 );
+
+const workspaceId = () =>
+  text("workspace_id")
+    .notNull()
+    .references(() => organization.id);
+const actor = (name: string) =>
+  text(name)
+    .notNull()
+    .references(() => user.id);
+const resource = () => ({
+  id: text("id").primaryKey(),
+  workspaceId: workspaceId(),
+  createdBy: actor("created_by"),
+  createdAt: date("created_at").notNull().defaultNow(),
+});
+export const project = platform.table(
+  "project",
+  { ...resource(), name: text("name").notNull() },
+  (t) => [unique().on(t.id, t.workspaceId)],
+);
+export const workItem = platform.table(
+  "work_item",
+  {
+    ...resource(),
+    projectId: text("project_id").notNull(),
+    title: text("title").notNull(),
+    status: text("status").notNull(),
+    assigneeId: text("assignee_id").references(() => user.id),
+    version: integer("version").notNull().default(1),
+    updatedAt: date("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    unique().on(t.id, t.workspaceId),
+    foreignKey({
+      name: "item_project_scope",
+      columns: [t.projectId, t.workspaceId],
+      foreignColumns: [project.id, project.workspaceId],
+    }),
+    check(
+      "item_status",
+      sql`${t.status} in ('Backlog','Ready','In Progress','Code Review','Testing','Done')`,
+    ),
+    check("item_version", sql`${t.version} >= 1`),
+    index().on(t.workspaceId, t.assigneeId),
+  ],
+);
+const operationKey = () => ({
+  workspaceId: workspaceId(),
+  actorId: actor("actor_id"),
+  operationId: text("operation_id").notNull(),
+});
+export const transition = platform.table(
+  "status_transition",
+  {
+    id: text("id").primaryKey(),
+    ...operationKey(),
+    workItemId: text("work_item_id").notNull(),
+    fromStatus: text("from_status").notNull(),
+    toStatus: text("to_status").notNull(),
+    occurredAt: date("occurred_at").notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      name: "history_item_scope",
+      columns: [t.workItemId, t.workspaceId],
+      foreignColumns: [workItem.id, workItem.workspaceId],
+    }),
+    index().on(t.workItemId, t.workspaceId),
+  ],
+);
+export const operation = platform.table(
+  "operation",
+  {
+    ...operationKey(),
+    requestHash: text("request_hash").notNull(),
+    responseStatus: integer("response_status"),
+    responseBody: jsonb("response_body"),
+    createdAt: date("created_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.actorId, t.operationId] })],
+);
+export const outbox = platform.table("outbox_event", {
+  id: text("id").primaryKey(),
+  workspaceId: workspaceId(),
+  type: text("type").notNull(),
+  version: integer("version").notNull(),
+  actorId: actor("actor_id"),
+  correlationId: text("correlation_id").notNull(),
+  occurredAt: date("occurred_at").notNull(),
+  payload: jsonb("payload").notNull(),
+  publishedAt: date("published_at"),
+});
