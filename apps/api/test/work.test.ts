@@ -131,6 +131,56 @@ test("OpenAPI and SDK: scoped projects, changes, history and live membership", a
     assert.equal(before.status, 200);
     assert.equal(before.data.history.length, 1);
     assert.equal(before.data.history[0]?.actorId, b.user.id);
+    const event = before.data.history[0];
+    assert.ok(event);
+    assert.equal(event.fromStatus, "Ready");
+    assert.equal(event.toStatus, command.status);
+    assert.equal(event.operationId, command.operationId);
+    assert.equal(
+      db.sql(`select actor_id, from_status, to_status, operation_id,
+        (extract(epoch from occurred_at)*1000)::bigint
+        from platform.status_transition where work_item_id='${id}'`),
+      [
+        b.user.id,
+        "Ready",
+        command.status,
+        command.operationId,
+        Date.parse(event.occurredAt),
+      ].join("|"),
+    );
+    const c = await account("carol");
+    const other = await c.org("create", { name: "Other", slug: "other" });
+    assert.deepEqual(await c.sdk.listWorkItems(other.id), {
+      status: 200,
+      data: [],
+    });
+    const denied = { status: 404, data: { error: "Not Found" } };
+    assert.deepEqual(await c.sdk.listWorkItems(w), denied);
+    assert.deepEqual(
+      await c.sdk.createWorkItem(other.id, {
+        projectId: project.data.id,
+        title: "Cross",
+      }),
+      denied,
+    );
+    for (const workspace of [w, other.id]) {
+      assert.deepEqual(await c.sdk.getWorkItem(workspace, id), denied);
+      assert.deepEqual(
+        await c.sdk.changeStatus(workspace, id, {
+          operationId: randomUUID(),
+          expectedVersion: 2,
+          status: "Done",
+        }),
+        denied,
+      );
+    }
+    assert.deepEqual(await a.sdk.getWorkItem(w, id), before);
+    assert.equal(
+      db.sql(
+        `select (select count(*) from platform.operation), (select count(*) from platform.outbox_event)`,
+      ),
+      "1|1",
+    );
     await a.org("remove-member", {
       organizationId: w,
       memberIdOrEmail: member.id,

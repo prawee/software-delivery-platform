@@ -73,16 +73,11 @@ test("removed member keeps a session but gets 404 from workspace routes", async 
     assert.equal(accepted.status, 200, JSON.stringify(accepted.body));
     const bId = accepted.body.member.userId;
 
-    // Runs fully once WFI-007 publishes the route in OpenAPI; until then the
-    // case is reported as todo, never as a pass.
     const spec = await (await app.request("/openapi.json")).json();
-    const route = Object.keys(spec.paths).find((p) =>
-      /^\/api\/v1\/workspaces\/\{[^}]+\}\/work-items$/.test(p),
-    );
-    if (!route) {
-      t.todo("/api/v1/workspaces/{id}/work-items not in OpenAPI yet (WFI-007)");
-      return;
-    }
+    const route = "/api/v1/workspaces/{workspaceId}/work-items";
+    assert.ok(spec.paths[route].get.responses[404]);
+    assert.ok(spec.paths[`${route}/{workItemId}`].get.responses[404]);
+    assert.ok(spec.paths[`${route}/{workItemId}/status`].post.responses[404]);
     // Control: the owner must reach the route, otherwise a 404 for B proves nothing.
     const listPath = `/api/v1/workspaces/${ws}/work-items`;
     const ownerList = await call(listPath, a);
@@ -118,6 +113,8 @@ test("removed member keeps a session but gets 404 from workspace routes", async 
     const historyBefore = sql(
       `select count(*) from platform.status_transition where work_item_id = '${item.body.id}'`,
     );
+    assert.equal(before, "Ready:1");
+    assert.equal(historyBefore, "0");
     for (const [label, res] of [
       ["list", await call(listPath, b)],
       ["read", await call(itemPath, b)],
@@ -129,8 +126,10 @@ test("removed member keeps a session but gets 404 from workspace routes", async 
           status: "In Progress",
         }),
       ],
-    ] as const)
+    ] as const) {
       assert.equal(res.status, 404, `${label}: ${JSON.stringify(res.body)}`);
+      assert.deepEqual(res.body, { error: "Not Found" });
+    }
     assert.equal(
       sql(
         `select status || ':' || version from platform.work_item where id = '${item.body.id}'`,
