@@ -233,6 +233,9 @@ importers:
       '@platform/auth-client':
         specifier: workspace:*
         version: link:../../packages/auth-client
+      '@platform/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@platform/health':
         specifier: workspace:*
         version: link:../../packages/health

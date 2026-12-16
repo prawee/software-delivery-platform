@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { mobileClient } from "./session";
+import { MyWork } from "./work";
 
 const apiUrl = Platform.select({
   ios: process.env.EXPO_PUBLIC_IOS_API_URL,
@@ -103,6 +104,7 @@ function App() {
           )}
         </View>
       )}
+      {auth && user && !busy && <MyWork auth={auth} />}
     </ScrollView>
   );
 }

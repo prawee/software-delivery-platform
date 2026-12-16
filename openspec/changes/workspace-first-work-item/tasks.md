@@ -19,7 +19,7 @@
 
 ## 4. Client
 - [x] 4.1 WFI-009 Web: สร้าง Workspace/Project/งาน เชิญ ตอบรับ มอบหมาย และดูประวัติ
-- [ ] 4.2 WFI-010 Expo: My Work และเปลี่ยนสถานะ ใช้ API URL แยก iOS/Android และ SecureStore เดิม
+- [x] 4.2 WFI-010 Expo: My Work และเปลี่ยนสถานะ ใช้ API URL แยก iOS/Android และ SecureStore เดิม
 
 ## 5. ตรวจรับและส่งต่อ
 - [ ] 5.1 WFI-011 ตรวจ AC-01 ถึง AC-05 จาก Web ผ่านเบราว์เซอร์จริง
