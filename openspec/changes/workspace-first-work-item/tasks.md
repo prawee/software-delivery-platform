@@ -18,7 +18,7 @@
   - WFI-008 ผู้ถูกนำออก: หลัง `remove-member` session ของ B ยังใช้ได้ (`get-session` 200) แต่ทุก `/api/v1/workspaces/{workspaceId}/…` ของ Workspace นั้นตอบ 404 ทั้งอ่านรายการ อ่านงาน และเปลี่ยนสถานะ โดยสถานะและประวัติไม่เปลี่ยน และ owner ยังได้ 200 จาก route เดียวกันเพื่อยืนยันว่า route มีจริง (spec tenant-isolation "Access revoked") ตัวตรวจอยู่ใน `apps/api/test/removed-member.test.ts`
 
 ## 4. Client
-- [ ] 4.1 WFI-009 Web: สร้าง Workspace/Project/งาน เชิญ ตอบรับ มอบหมาย และดูประวัติ
+- [x] 4.1 WFI-009 Web: สร้าง Workspace/Project/งาน เชิญ ตอบรับ มอบหมาย และดูประวัติ
 - [ ] 4.2 WFI-010 Expo: My Work และเปลี่ยนสถานะ ใช้ API URL แยก iOS/Android และ SecureStore เดิม
 
 ## 5. ตรวจรับและส่งต่อ

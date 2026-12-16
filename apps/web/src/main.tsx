@@ -2,6 +2,7 @@ import { authClient } from "@platform/auth-client";
 import { checkHealth } from "@platform/health";
 import { StrictMode, useEffect, useState, useCallback } from "react";
 import { createRoot } from "react-dom/client";
+import { Workspaces } from "./workspace.tsx";
 import "./style.css";
 
 const root = document.getElementById("root");
@@ -11,7 +12,7 @@ const apiUrl = import.meta.env.VITE_API_URL?.trim();
 
 const auth = apiUrl ? authClient(apiUrl) : null;
 function App() {
-  const [user, setUser] = useState<string | null>(null);
+  const [user, setUser] = useState<{ id: string; email: string } | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const check = useCallback(async (action?: () => Promise<void>) => {
@@ -21,7 +22,7 @@ function App() {
     try {
       await action?.();
       const me = await auth.me();
-      setUser(me?.email ?? null);
+      setUser(me ?? null);
     } catch {
       setError("ตรวจบัญชีไม่สำเร็จ ลองอีกครั้ง");
     } finally {
@@ -56,7 +57,7 @@ function App() {
             {error ||
               (busy
                 ? "กำลังตรวจสอบ…"
-                : `GET /api/v1/me · ${user ? `200 · ${user}` : "401 · กรุณาเข้าสู่ระบบ"}`)}
+                : `GET /api/v1/me · ${user ? `200 · ${user.email}` : "401 · กรุณาเข้าสู่ระบบ"}`)}
           </output>
           {user ? (
             <button
@@ -108,6 +109,7 @@ function App() {
           )}
         </section>
       )}
+      {auth && user && !busy && <Workspaces auth={auth} me={user} />}
     </main>
   );
 }

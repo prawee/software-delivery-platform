@@ -59,3 +59,58 @@ section {
   border: 1px solid #dce5ef;
   overflow-wrap: anywhere;
 }
+
+h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+h2 small {
+  font-weight: 400;
+  color: #455973;
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+li > span {
+  flex: 1 1 12rem;
+}
+label {
+  display: grid;
+  gap: 0.3rem;
+}
+select {
+  font: inherit;
+  border: 1px solid #bdcddd;
+  padding: 0.7rem;
+  border-radius: 0.6rem;
+  background: white;
+}
+button.secondary {
+  background: white;
+  color: #086b62;
+  padding: 0.4rem 0.7rem;
+}
+[role="alert"] {
+  color: #a3261b;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.35rem;
+  border-bottom: 1px solid #dce5ef;
+}
