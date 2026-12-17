@@ -1,0 +1,88 @@
+## ADDED Requirements
+
+### Requirement: Work item comments
+สมาชิกทุกบทบาทของ Workspace SHALL เขียน comment ในงานของ Workspace นั้นได้ ข้อความที่ตัดช่องว่างหัวท้ายแล้วต้องยาว 1–5,000 ตัวอักษรนับเป็น code point และระบบเก็บข้อความที่ตัดแล้ว คำขอต้องมี operation ID การบันทึก comment และ outbox event ต้องอยู่ใน transaction เดียว การส่งซ้ำด้วย operation ID เดิมจากผู้ใช้และ Workspace เดิมต้องไม่สร้าง comment ซ้ำ การเขียน comment ไม่เปลี่ยน version ของงาน
+
+#### Scenario: Member comments on assigned work (BRD-AC-06)
+- **GIVEN** B เป็น member และเป็นผู้รับผิดชอบงาน
+- **WHEN** B เขียน comment ในงานบน Expo
+- **THEN** API ตอบสำเร็จ A เห็น comment พร้อมผู้เขียนและเวลาบนเว็บหลังโหลดใหม่ และ version ของงานไม่เปลี่ยน
+
+#### Scenario: Replay comment with same operation ID
+- **GIVEN** B เขียน comment ด้วย operation ID หนึ่งสำเร็จแล้ว
+- **WHEN** B ส่งคำขอเดิมซ้ำด้วย operation ID เดิม
+- **THEN** API ตอบผลเดิม และมี comment กับ outbox event อย่างละหนึ่งรายการ
+
+#### Scenario: Concurrent comment replay
+- **WHEN** คำขอ comment เดียวกันด้วย operation ID เดียวกันถูกส่งพร้อมกันหลายคำขอ
+- **THEN** มี comment และ outbox event อย่างละหนึ่งรายการเท่านั้น และทุกคำขอที่สำเร็จได้ผลเดียวกัน
+
+#### Scenario: Same operation ID for a different request kind
+- **GIVEN** B ใช้ operation ID หนึ่งเปลี่ยนสถานะงานสำเร็จแล้ว
+- **WHEN** B ส่ง comment ด้วย operation ID เดิม
+- **THEN** API ตอบ HTTP 409 และไม่มี comment ใหม่
+
+#### Scenario: Empty or oversized comment
+- **WHEN** ผู้ใช้ส่ง comment ที่ว่างหลังตัดช่องว่าง (รวมช่องว่างพิเศษเช่น U+00A0 และ U+3000) ยาวเกิน 5,000 code point หรือมีอักขระ U+0000
+- **THEN** API ตอบ HTTP 422 และไม่มี comment ถูกบันทึก ส่วนข้อความ 5,000 code point ที่มี emoji ถูกบันทึกได้ ไม่เกิด HTTP 500
+
+### Requirement: Work item labels
+เจ้าของหรือผู้ดูแล SHALL สร้าง label ของ Workspace ที่มีชื่อไม่ซ้ำ (ไม่สนตัวพิมพ์) ยาว 1–50 ตัวอักษร และสีรูปแบบ `#RRGGBB` และกำหนดชุด label ของงานได้ คำขอกำหนดชุด label ต้องมี operation ID การเปลี่ยน ประวัติ และ outbox event ต้องอยู่ใน transaction เดียว label ต้องอยู่ใน Workspace เดียวกับงาน การเปลี่ยน label ไม่เปลี่ยน version ของงาน
+
+#### Scenario: Manager labels work (BRD-AC-07)
+- **GIVEN** A สร้าง label "bug" ใน Workspace แล้ว
+- **WHEN** A ติด label "bug" ให้งานของ B
+- **THEN** บอร์ดบนเว็บและแถวรายการ My Work บน Expo แสดง label "bug" บนงานนั้น
+
+#### Scenario: Member cannot change labels
+- **WHEN** B ซึ่งเป็น member ติดหรือถอด label ของงาน แม้เป็นงานที่ตนรับผิดชอบ
+- **THEN** API ตอบ HTTP 403 และ label ของงานไม่เปลี่ยน
+
+#### Scenario: Duplicate label name
+- **WHEN** ผู้ดูแลสร้าง label "Bug" ขณะที่มี "bug" อยู่แล้วใน Workspace
+- **THEN** API ตอบ HTTP 409 และไม่มี label ใหม่
+
+#### Scenario: Invalid label
+- **WHEN** ผู้ดูแลสร้าง label ที่ชื่อว่างหลังตัดช่องว่าง ยาวเกิน 50 ตัวอักษร มีอักขระ U+0000 หรือสีไม่ใช่รูปแบบ `#RRGGBB`
+- **THEN** API ตอบ HTTP 422 ไม่มี label ใหม่ และไม่เกิด HTTP 500
+
+#### Scenario: Invalid label set
+- **WHEN** ผู้ดูแลกำหนดชุด label ที่มี label ID ซ้ำกันในคำขอ หรือมีมากกว่า 20 รายการ
+- **THEN** API ตอบ HTTP 422 label ของงาน ประวัติ และ operation ไม่เปลี่ยน และไม่เกิด HTTP 500
+
+#### Scenario: Remove all labels
+- **GIVEN** งานมี label "bug"
+- **WHEN** ผู้ดูแลกำหนดชุด label เป็นชุดว่าง
+- **THEN** งานไม่มี label และประวัติระบุว่าถอด "bug"
+
+#### Scenario: Unchanged label set rejected
+- **WHEN** คำขอกำหนดชุด label เดียวกับที่งานมีอยู่
+- **THEN** API ตอบ HTTP 422 และไม่เกิดประวัติใหม่
+
+#### Scenario: Concurrent label changes
+- **GIVEN** งานไม่มี label
+- **WHEN** ผู้ดูแลสองคนกำหนดชุด label ของงานเดียวกันเป็น {bug} และ {ui} พร้อมกันด้วย operation ID ต่างกัน
+- **THEN** ทั้งสองคำขอสำเร็จตามลำดับที่ได้ล็อก ชุด label สุดท้ายตรงกับคำขอที่ทำหลัง และประวัติของคำขอหลังระบุว่าถอด label ของคำขอแรกออก
+
+### Requirement: Labels in My Work
+รายการ My Work SHALL แสดง label ของแต่ละงานจาก Workspace เจ้าของงานนั้น โดยเงื่อนไขของรายการคงเดิม คือเฉพาะงานที่ผู้ใช้รับผิดชอบใน Workspace ที่ยังเป็นสมาชิก
+
+#### Scenario: Labels per workspace in My Work
+- **GIVEN** B เป็นสมาชิกสอง Workspace และรับผิดชอบงานในทั้งสอง แต่ละงานมี label ของ Workspace ตน
+- **WHEN** B เปิด My Work
+- **THEN** แต่ละงานแสดงเฉพาะ label ของ Workspace เจ้าของงาน ไม่มี label ข้าม Workspace และไม่มีงานที่ B ไม่ได้รับผิดชอบ
+
+### Requirement: Work item activity
+API และเว็บ SHALL แสดง activity ของงานเป็นรายการเดียวเรียงตามเวลา UTC แล้วตามชนิดและ ID เมื่อเวลาเท่ากัน รวมการเปลี่ยนสถานะ comment และการติดหรือถอด label แต่ละรายการแสดงผู้ทำ เวลา และรายละเอียดตามชนิด ข้อมูลประวัติสถานะเดิมของงานยังคงอยู่
+
+#### Scenario: Activity matches stored data (BRD-AC-08)
+- **GIVEN** B ย้ายงานเป็น In Progress, B เขียน comment และ A ติด label "bug" ตามลำดับ
+- **WHEN** A เปิดงานบนเว็บ
+- **THEN** activity แสดงสามรายการตามลำดับนั้น ผู้ทำ เวลา และรายละเอียดตรงกับแถวในฐานข้อมูล
+
+### Requirement: Sprint 2 per-platform verification
+ผลตรวจรับของ Sprint 2 SHALL แยกบันทึกตามระดับของเกณฑ์: เกณฑ์ระดับ API (BRD-AC-03, 04, 05, 10) ตรวจด้วย test กับ PostgreSQL จริงครั้งเดียวไม่ต้องแยกแพลตฟอร์ม เกณฑ์บนเว็บ (BRD-AC-01, 02, 03, 04, 07, 08) ตรวจในเบราว์เซอร์และมี test อัตโนมัติใน CI เกณฑ์บนมือถือ (BRD-AC-06, 07, 11) ตรวจบน iOS และ Android แยกกัน ระบุผลที่รันจริงกับผลที่ยังไม่ได้ตรวจ
+
+#### Scenario: Platform evidence (BRD-AC-09)
+- **WHEN** ปิดงานของ Sprint 2
+- **THEN** Handoff มีผลของ BRD-AC-01 ถึง BRD-AC-11 ตามระดับข้างต้น พร้อมวิธีตรวจ GitHub Actions มีผลของ test อัตโนมัติเส้นทางบอร์ดที่ผ่าน และระบุว่าข้อจำกัด AC-06 ของ Sprint 1 ที่ยังค้าง (เครื่องจริง, ใช้ Chrome ปกติด้วยมือ, ออฟไลน์) ยังไม่ได้ปิด

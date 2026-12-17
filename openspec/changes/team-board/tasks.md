@@ -1,0 +1,18 @@
+## 1. ข้อเสนอและการตัดสินใจ
+- [x] 1.1 BRD-001 ร่าง proposal, design, delta spec และ tasks ตรวจ `openspec validate team-board --strict` เจ้าของยืนยันซ้ำคำตัดสินสี่ข้อและตัดสินเพิ่มแปดข้อแล้วในแชตวันที่ 16 ธันวาคม (proposal "คำตัดสินเพิ่มของเจ้าของ") (สิทธิ์ comment, สิทธิ์ label, สถานะที่ตั้ง WIP ได้, WIP ระดับ Project, ไม่มี override, ตรวจ WIP ตอนสร้างงาน, license Playwright และการดาวน์โหลด Chromium ใน CI, SDK เดิมเข้ากันไม่ได้) บันทึกคำตัดสินใน Handoff ก่อนเริ่ม 2.1
+
+## 2. ข้อมูลและกฎ (spec: team-board, work-items, tenant-isolation)
+- [ ] 2.1 BRD-002 migration `0004` สำหรับ `wip_limit`, `comment`, `label`, `work_item_label`, `label_change` พร้อม FK แบบรวม CHECK และ index `work_item(project_id, status)` ตรวจจากฐานว่าง อัปเกรดจาก `0003` ที่มีข้อมูล Sprint 1 และทดสอบว่า PostgreSQL ปฏิเสธแถวข้าม Workspace ใน `wip_limit`, `comment`, `work_item_label` และ `label_change` (ส่วน `label_change.added/removed` ไม่มี FK ตาม design ข้อ 6)
+- [ ] 2.2 BRD-003 `packages/domain` และ `packages/application`: ตัดสิน WIP (สถานะที่ตั้งได้, warn/block), ตรวจ WIP ตอนสร้างงาน, ความยาว comment แบบ code point และ label, ปฏิเสธ U+0000 ใน comment และชื่อ label, คำนวณ label ที่เพิ่ม/ถอด และสิทธิ์ตาม design ข้อ 2–6 พร้อม unit test ที่ไม่พึ่ง Hono/Drizzle รวม emoji และช่องว่างพิเศษ
+
+## 3. API, contract และความถูกต้องเมื่อแข่งกัน
+- [ ] 3.1 BRD-004 repository, Zod contract, route OpenAPI และเมธอด SDK สำหรับ board, wip-limits, comments, labels และ activity คง `z.strictObject` ทุก schema ใน `@platform/contracts` เพิ่ม field ใหม่แบบ optional ที่ระบุชื่อ และ `wipLimitError` strict สำหรับ 422 ของ `changeStatus`/`createWorkItem` ตาม design ข้อ 9 ขยาย `reserve` ตาม design ข้อ 7 ตรวจ 401/403/404/409/422 ทุก endpoint test ที่ต้องมี: test เดิมใน `packages/sdk/test/work.test.ts` ผ่านโดยไม่แก้, SDK parse 422 `WIP_LIMIT_REACHED` ได้, parse `wipWarning` ของ `changeStatus` (200) และ `createWorkItem` (201) ได้, body 404 หรือ 422 WIP ที่มี field แปลกต้อง throw `ZodError`, แถว `operation` ที่สร้างด้วยโค้ด Sprint 1 ยัง replay ได้ผลเดิม, operation ID เดิมต่างชนิดคำขอได้ 409, `labelIds` ซ้ำหรือเกิน 20 ได้ 422 ไม่มีอะไรเขียน, `labelIds: []` ถอดทั้งหมด, `myWork` คืน `labels` ถูกต้องเมื่อผู้ใช้อยู่หลาย Workspace ไม่ข้าม Workspace และยังคืนเฉพาะงานที่ตนรับผิดชอบ และ test เดิมของ Sprint 1 ยังผ่าน
+- [ ] 3.2 BRD-005 test กับ PostgreSQL จริง: ย้ายสองงานเข้าช่องสุดท้ายพร้อมกันอย่างน้อย 20 รอบ สำเร็จรอบละหนึ่ง ไม่มี deadlock, ตั้งหรือลบ WIP พร้อมการย้าย (รวมกรณียังไม่มีแถว `wip_limit`), สร้างงานที่ Ready เมื่อ Ready เต็ม (block ได้ 422 ไม่มีงานใหม่, warn ได้ 201 พร้อม `wipWarning`), owner ข้าม block ไม่ได้, warn ส่งซ้ำได้คำเตือนเดิม, block ไม่ใช้ operation ID ไป, comment ส่งซ้ำและพร้อมกันได้แถวเดียว, comment และชื่อ label ที่มี U+0000 ได้ 422 ไม่มีแถวใหม่และไม่เกิด 500, กำหนด label พร้อมกันได้ประวัติที่ถูกต้อง และ BRD-AC-10 ครบทุก endpoint รวมผู้ถูกนำออกและ Project ของ Workspace อื่น
+
+## 4. Client
+- [ ] 4.1 BRD-006 Web: บอร์ดของ Project ย้ายสถานะด้วยคีย์บอร์ด แสดง count/limit คำเตือนและการปฏิเสธ WIP หน้างานมี activity, comment, label และฟอร์มตั้ง/ลบ WIP สำหรับผู้ดูแล บันทึกจำนวนงานบนบอร์ดที่ทดสอบ
+- [ ] 4.2 BRD-007 Expo: แถวรายการ My Work แสดง label (จาก `myWork`) หน้างานแสดง comment เพิ่ม comment ได้ แสดงผล 422 `WIP_LIMIT_REACHED` และ `wipWarning` เมื่อเปลี่ยนสถานะ (BRD-AC-06, 07, 11) ตรวจบน iOS Simulator และ Android Emulator แยกกันพร้อมหลักฐาน
+
+## 5. ตรวจรับและส่งต่อ
+- [ ] 5.1 BRD-008 Playwright E2E เส้นทางบอร์ดบนเว็บ (BRD-AC-01–04, 07, 08) ตามเงื่อนไขการรันใน design ข้อ 11 เพิ่มเข้า CI
+- [ ] 5.2 BRD-009 ตรวจ BRD-AC-01–11 ตามระดับใน spec work-items "Sprint 2 per-platform verification" บันทึกว่าข้อจำกัด AC-06 ของ Sprint 1 ยังค้าง อัปเดต README และ Handoff (รวมเรื่อง SDK เดิมเข้ากันไม่ได้) push เมื่อเจ้าของอนุญาต ตรวจ GitHub Actions ผ่านแล้วจึง archive
