@@ -1,5 +1,7 @@
 import type { authClient } from "@platform/auth-client";
 import { useCallback, useEffect, useState } from "react";
+import { Board, ItemDetail } from "./board.tsx";
+import { field, ok, useAction, wipWarningText } from "./common.ts";
 
 type Auth = ReturnType<typeof authClient>;
 type Workspace = Awaited<ReturnType<Auth["workspace"]["get"]>>;
@@ -7,28 +9,6 @@ type Invitation = Awaited<
   ReturnType<Auth["workspace"]["listInvitations"]>
 >[number];
 type Me = { id: string; email: string };
-type Result<T> =
-  | { status: 200 | 201; data: T }
-  | { status: 401 | 403 | 404 | 409 | 422; data: { error: string } };
-
-const messages: Record<number, string> = {
-  401: "session หมดอายุ กรุณาเข้าสู่ระบบใหม่",
-  403: "บทบาทของคุณทำรายการนี้ไม่ได้",
-  404: "ไม่พบข้อมูล หรือคุณไม่ได้เป็นสมาชิก Workspace นี้",
-  409: "ข้อมูลถูกเปลี่ยนไปแล้ว โหลดใหม่แล้วลองอีกครั้ง",
-  422: "ข้อมูลไม่ถูกต้อง",
-};
-function ok<T>(result: Result<T>): T {
-  if (result.status === 200 || result.status === 201) return result.data;
-  throw new Error(messages[result.status]);
-}
-function reason(error: unknown) {
-  if (error && typeof error === "object" && "status" in error) {
-    const status = Number(error.status);
-    return messages[status] ?? `ทำรายการไม่สำเร็จ (HTTP ${status})`;
-  }
-  return error instanceof Error ? error.message : "ทำรายการไม่สำเร็จ";
-}
 function slug(name: string) {
   const base = name
     .toLowerCase()
@@ -36,27 +16,6 @@ function slug(name: string) {
     .replace(/^-|-$/g, "");
   return `${base || "workspace"}-${crypto.randomUUID().slice(0, 6)}`;
 }
-function field(form: HTMLFormElement, name: string) {
-  return String(new FormData(form).get(name) ?? "").trim();
-}
-
-function useAction() {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const run = useCallback(async (action: () => Promise<void>) => {
-    setBusy(true);
-    setError("");
-    try {
-      await action();
-    } catch (cause) {
-      setError(reason(cause));
-    } finally {
-      setBusy(false);
-    }
-  }, []);
-  return { busy, error, run };
-}
-
 export function Workspaces({ auth, me }: { auth: Auth; me: Me }) {
   const [workspaces, setWorkspaces] = useState<{ id: string; name: string }[]>(
     [],
@@ -180,13 +139,21 @@ function WorkspaceView({ auth, me, id }: { auth: Auth; me: Me; id: string }) {
     }[]
   >([]);
   const [opened, setOpened] = useState("");
+  const [boardProject, setBoardProject] = useState("");
+  const [labels, setLabels] = useState<
+    { id: string; workspaceId: string; name: string; color: string }[]
+  >([]);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [warning, setWarning] = useState("");
   const { busy, error, run } = useAction();
   const load = useCallback(async () => {
-    const [detail, projectList, itemList] = await Promise.all([
+    const [detail, projectList, itemList, labelList] = await Promise.all([
       auth.workspace.get(id),
       auth.sdk.listProjects(id),
       auth.sdk.listWorkItems(id),
+      auth.sdk.listLabels(id),
     ]);
+    setLabels(ok(labelList));
     setWorkspace(detail);
     setProjects(ok(projectList));
     setItems(ok(itemList));
@@ -248,7 +215,20 @@ function WorkspaceView({ auth, me, id }: { auth: Auth; me: Me; id: string }) {
         <h2>Project</h2>
         <ul>
           {projects.map((p) => (
-            <li key={p.id}>{p.name}</li>
+            <li key={p.id}>
+              <span>{p.name}</span>
+              <button
+                type="button"
+                className="secondary"
+                aria-label={`เปิดบอร์ด ${p.name}`}
+                aria-expanded={boardProject === p.id}
+                onClick={() =>
+                  setBoardProject(boardProject === p.id ? "" : p.id)
+                }
+              >
+                {boardProject === p.id ? "ปิดบอร์ด" : "เปิดบอร์ด"}
+              </button>
+            </li>
           ))}
         </ul>
         {manager && (
@@ -276,8 +256,21 @@ function WorkspaceView({ auth, me, id }: { auth: Auth; me: Me; id: string }) {
           </form>
         )}
       </section>
+      {boardProject && (
+        <Board
+          key={boardProject}
+          auth={auth}
+          workspaceId={id}
+          projectId={boardProject}
+          manager={manager}
+          people={people}
+          refreshKey={refreshKey}
+          onChanged={() => void run(load)}
+        />
+      )}
       <section aria-label="งาน">
         <h2>งาน</h2>
+        {warning && <output className="warning">{warning}</output>}
         <ul>
           {items.map((item) => (
             <li key={item.id}>
@@ -292,14 +285,19 @@ function WorkspaceView({ auth, me, id }: { auth: Auth; me: Me; id: string }) {
                 className="secondary"
                 onClick={() => setOpened(opened === item.id ? "" : item.id)}
               >
-                {opened === item.id ? "ซ่อนประวัติ" : "ดูประวัติ"}
+                {opened === item.id ? "ซ่อนรายละเอียด" : "ดูรายละเอียด"}
               </button>
               {opened === item.id && (
-                <History
+                <ItemDetail
                   auth={auth}
                   workspaceId={id}
                   itemId={item.id}
-                  people={people}
+                  manager={manager}
+                  labels={labels}
+                  onChanged={async () => {
+                    await load();
+                    setRefreshKey((key) => key + 1);
+                  }}
                 />
               )}
             </li>
@@ -317,9 +315,13 @@ function WorkspaceView({ auth, me, id }: { auth: Auth; me: Me; id: string }) {
                 assigneeId: assigneeId || null,
               };
               void run(async () => {
-                ok(await auth.sdk.createWorkItem(id, input));
+                setWarning("");
+                const created = ok(await auth.sdk.createWorkItem(id, input));
+                if (created.wipWarning)
+                  setWarning(wipWarningText(created.wipWarning));
                 form.reset();
                 await load();
+                setRefreshKey((key) => key + 1);
               });
             }}
           >
@@ -351,61 +353,5 @@ function WorkspaceView({ auth, me, id }: { auth: Auth; me: Me; id: string }) {
         )}
       </section>
     </>
-  );
-}
-
-function History({
-  auth,
-  workspaceId,
-  itemId,
-  people,
-}: {
-  auth: Auth;
-  workspaceId: string;
-  itemId: string;
-  people: Map<string, string>;
-}) {
-  const [history, setHistory] = useState<
-    | {
-        actorId: string;
-        fromStatus: string;
-        toStatus: string;
-        occurredAt: string;
-        operationId: string;
-      }[]
-    | null
-  >(null);
-  const { error, run } = useAction();
-  useEffect(() => {
-    void run(async () => {
-      setHistory(ok(await auth.sdk.getWorkItem(workspaceId, itemId)).history);
-    });
-  }, [auth, workspaceId, itemId, run]);
-  if (error) return <output role="alert">{error}</output>;
-  if (!history) return <output>กำลังโหลดประวัติ…</output>;
-  if (!history.length) return <output>ยังไม่มีการเปลี่ยนสถานะ</output>;
-  return (
-    <table aria-label="ประวัติการเปลี่ยนสถานะ">
-      <thead>
-        <tr>
-          <th>เวลา (UTC)</th>
-          <th>ผู้แก้</th>
-          <th>จาก</th>
-          <th>เป็น</th>
-        </tr>
-      </thead>
-      <tbody>
-        {history.map((h) => (
-          <tr key={h.operationId}>
-            <td>
-              <time dateTime={h.occurredAt}>{h.occurredAt}</time>
-            </td>
-            <td>{people.get(h.actorId) ?? h.actorId}</td>
-            <td>{h.fromStatus}</td>
-            <td>{h.toStatus}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }
