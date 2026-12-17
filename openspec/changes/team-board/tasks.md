@@ -11,7 +11,7 @@
 
 ## 4. Client
 - [x] 4.1 BRD-006 Web: บอร์ดของ Project ย้ายสถานะด้วยคีย์บอร์ด แสดง count/limit คำเตือนและการปฏิเสธ WIP หน้างานมี activity, comment, label และฟอร์มตั้ง/ลบ WIP สำหรับผู้ดูแล บันทึกจำนวนงานบนบอร์ดที่ทดสอบ
-- [ ] 4.2 BRD-007 Expo: แถวรายการ My Work แสดง label (จาก `myWork`) หน้างานแสดง comment เพิ่ม comment ได้ แสดงผล 422 `WIP_LIMIT_REACHED` และ `wipWarning` เมื่อเปลี่ยนสถานะ (BRD-AC-06, 07, 11) ตรวจบน iOS Simulator และ Android Emulator แยกกันพร้อมหลักฐาน
+- [x] 4.2 BRD-007 Expo: แถวรายการ My Work แสดง label (จาก `myWork`) หน้างานแสดง comment เพิ่ม comment ได้ แสดงผล 422 `WIP_LIMIT_REACHED` และ `wipWarning` เมื่อเปลี่ยนสถานะ (BRD-AC-06, 07, 11) ตรวจบน iOS Simulator และ Android Emulator แยกกันพร้อมหลักฐาน
 
 ## 5. ตรวจรับและส่งต่อ
 - [ ] 5.1 BRD-008 Playwright E2E เส้นทางบอร์ดบนเว็บ (BRD-AC-01–04, 07, 08) ตามเงื่อนไขการรันใน design ข้อ 11 เพิ่มเข้า CI
