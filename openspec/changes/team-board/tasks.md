@@ -10,7 +10,7 @@
 - [x] 3.2 BRD-005 test กับ PostgreSQL จริง: ย้ายสองงานเข้าช่องสุดท้ายพร้อมกันอย่างน้อย 20 รอบ สำเร็จรอบละหนึ่ง ไม่มี deadlock, ตั้งหรือลบ WIP พร้อมการย้าย (รวมกรณียังไม่มีแถว `wip_limit`), สร้างงานที่ Ready เมื่อ Ready เต็ม (block ได้ 422 ไม่มีงานใหม่, warn ได้ 201 พร้อม `wipWarning`), owner ข้าม block ไม่ได้, warn ส่งซ้ำได้คำเตือนเดิม, block ไม่ใช้ operation ID ไป, comment ส่งซ้ำและพร้อมกันได้แถวเดียว, comment และชื่อ label ที่มี U+0000 ได้ 422 ไม่มีแถวใหม่และไม่เกิด 500, กำหนด label พร้อมกันได้ประวัติที่ถูกต้อง และ BRD-AC-10 ครบทุก endpoint รวมผู้ถูกนำออกและ Project ของ Workspace อื่น
 
 ## 4. Client
-- [ ] 4.1 BRD-006 Web: บอร์ดของ Project ย้ายสถานะด้วยคีย์บอร์ด แสดง count/limit คำเตือนและการปฏิเสธ WIP หน้างานมี activity, comment, label และฟอร์มตั้ง/ลบ WIP สำหรับผู้ดูแล บันทึกจำนวนงานบนบอร์ดที่ทดสอบ
+- [x] 4.1 BRD-006 Web: บอร์ดของ Project ย้ายสถานะด้วยคีย์บอร์ด แสดง count/limit คำเตือนและการปฏิเสธ WIP หน้างานมี activity, comment, label และฟอร์มตั้ง/ลบ WIP สำหรับผู้ดูแล บันทึกจำนวนงานบนบอร์ดที่ทดสอบ
 - [ ] 4.2 BRD-007 Expo: แถวรายการ My Work แสดง label (จาก `myWork`) หน้างานแสดง comment เพิ่ม comment ได้ แสดงผล 422 `WIP_LIMIT_REACHED` และ `wipWarning` เมื่อเปลี่ยนสถานะ (BRD-AC-06, 07, 11) ตรวจบน iOS Simulator และ Android Emulator แยกกันพร้อมหลักฐาน
 
 ## 5. ตรวจรับและส่งต่อ
