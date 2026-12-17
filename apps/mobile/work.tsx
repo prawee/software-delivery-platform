@@ -2,6 +2,10 @@ import { statuses, type Status } from "@platform/domain";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Button,
+  Dimensions,
+  type HostInstance,
+  Keyboard,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -73,7 +77,14 @@ function operationId() {
   });
 }
 
-export function MyWork({ auth }: { auth: Auth }) {
+export function MyWork({
+  auth,
+  scrollBy,
+}: {
+  auth: Auth;
+  /** เลื่อนหน้าจอลงตามจำนวน point (ใช้ดันฟอร์มความเห็นให้พ้นแป้นพิมพ์) */
+  scrollBy: (dy: number) => void;
+}) {
   const [items, setItems] = useState<Item[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -205,6 +216,7 @@ export function MyWork({ auth }: { auth: Auth }) {
                 auth={auth}
                 item={item}
                 onSigned={() => setItems(null)}
+                scrollBy={scrollBy}
               />
             ) : null}
           </View>
@@ -215,15 +227,47 @@ export function MyWork({ auth }: { auth: Auth }) {
   );
 }
 
+const keyboardGap = 12;
+
 function ItemDetail({
   auth,
   item,
   onSigned,
+  scrollBy,
 }: {
   auth: Auth;
   item: Item;
   onSigned: () => void;
+  scrollBy: (dy: number) => void;
 }) {
+  const form = useRef<HostInstance>(null);
+  const focused = useRef(false);
+  const keyboard = useRef(0);
+  // iOS: แป้นพิมพ์ซอฟต์แวร์บังปุ่มส่ง จึงวัดขอบล่างของฟอร์ม (ช่องกรอก + ปุ่ม) เทียบกับขอบบนของแป้น
+  // แล้วเลื่อนหน้าจอเฉพาะส่วนที่ถูกบัง
+  const reveal = useCallback(() => {
+    if (Platform.OS !== "ios" || !focused.current || keyboard.current === 0)
+      return;
+    form.current?.measureInWindow((_x, y, _w, height) => {
+      const visibleBottom = Dimensions.get("window").height - keyboard.current;
+      const hidden = y + height + keyboardGap - visibleBottom;
+      if (hidden > 0) scrollBy(hidden);
+    });
+  }, [scrollBy]);
+  useEffect(() => {
+    if (Platform.OS !== "ios") return;
+    const show = Keyboard.addListener("keyboardDidShow", (event) => {
+      keyboard.current = event.endCoordinates.height;
+      reveal();
+    });
+    const hide = Keyboard.addListener("keyboardDidHide", () => {
+      keyboard.current = 0;
+    });
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [reveal]);
   const [detail, setDetail] = useState<DetailData | null>(null);
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
@@ -295,20 +339,29 @@ function ItemDetail({
           </View>
         ))
       )}
-      <TextInput
-        accessibilityLabel={`ความเห็นของ ${item.title}`}
-        multiline
-        onChangeText={setBody}
-        placeholder="เขียนความเห็น"
-        style={styles.input}
-        value={body}
-      />
-      <Button
-        title="ส่งความเห็น"
-        accessibilityLabel={`ส่งความเห็น ${item.title}`}
-        disabled={busy || !body.trim()}
-        onPress={send}
-      />
+      <View ref={form} collapsable={false} style={styles.detail}>
+        <TextInput
+          accessibilityLabel={`ความเห็นของ ${item.title}`}
+          multiline
+          onBlur={() => {
+            focused.current = false;
+          }}
+          onChangeText={setBody}
+          onFocus={() => {
+            focused.current = true;
+            reveal();
+          }}
+          placeholder="เขียนความเห็น"
+          style={styles.input}
+          value={body}
+        />
+        <Button
+          title="ส่งความเห็น"
+          accessibilityLabel={`ส่งความเห็น ${item.title}`}
+          disabled={busy || !body.trim()}
+          onPress={send}
+        />
+      </View>
     </View>
   );
 }

@@ -1,11 +1,12 @@
 import { checkHealth } from "@platform/health";
 import { registerRootComponent } from "expo";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import {
   Button,
   TextInput,
   Platform,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   Text,
   View,
@@ -45,10 +46,24 @@ function App() {
     if (apiUrl) checkHealth(apiUrl).then(setStatus);
     void check();
   }, [check]);
+  // ตำแหน่งเลื่อนปัจจุบัน ใช้ให้ฟอร์มความเห็นเลื่อนหน้าจอขึ้นเมื่อแป้นพิมพ์บัง (iOS)
+  const scroll = useRef<ScrollViewInstance>(null);
+  const offset = useRef(0);
+  const scrollBy = useCallback((dy: number) => {
+    scroll.current?.scrollTo({
+      y: Math.max(0, offset.current + dy),
+      animated: true,
+    });
+  }, []);
   return (
     <ScrollView
+      ref={scroll}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
+      onScroll={(event) => {
+        offset.current = event.nativeEvent.contentOffset.y;
+      }}
+      scrollEventThrottle={16}
       contentContainerStyle={styles.screen}
     >
       <Text style={styles.brand}>Software Delivery Platform</Text>
@@ -104,7 +119,7 @@ function App() {
           )}
         </View>
       )}
-      {auth && user && !busy && <MyWork auth={auth} />}
+      {auth && user && !busy && <MyWork auth={auth} scrollBy={scrollBy} />}
     </ScrollView>
   );
 }
