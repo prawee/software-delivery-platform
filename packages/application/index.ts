@@ -102,3 +102,4 @@ export function workService(repo: Repository) {
       }),
   };
 }
+export * from "./board.ts";
