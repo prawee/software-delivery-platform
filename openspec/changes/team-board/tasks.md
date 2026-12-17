@@ -2,7 +2,7 @@
 - [x] 1.1 BRD-001 ร่าง proposal, design, delta spec และ tasks ตรวจ `openspec validate team-board --strict` เจ้าของยืนยันซ้ำคำตัดสินสี่ข้อและตัดสินเพิ่มแปดข้อแล้วในแชตวันที่ 16 ธันวาคม (proposal "คำตัดสินเพิ่มของเจ้าของ") (สิทธิ์ comment, สิทธิ์ label, สถานะที่ตั้ง WIP ได้, WIP ระดับ Project, ไม่มี override, ตรวจ WIP ตอนสร้างงาน, license Playwright และการดาวน์โหลด Chromium ใน CI, SDK เดิมเข้ากันไม่ได้) บันทึกคำตัดสินใน Handoff ก่อนเริ่ม 2.1
 
 ## 2. ข้อมูลและกฎ (spec: team-board, work-items, tenant-isolation)
-- [ ] 2.1 BRD-002 migration `0004` สำหรับ `wip_limit`, `comment`, `label`, `work_item_label`, `label_change` พร้อม FK แบบรวม CHECK และ index `work_item(project_id, status)` ตรวจจากฐานว่าง อัปเกรดจาก `0003` ที่มีข้อมูล Sprint 1 และทดสอบว่า PostgreSQL ปฏิเสธแถวข้าม Workspace ใน `wip_limit`, `comment`, `work_item_label` และ `label_change` (ส่วน `label_change.added/removed` ไม่มี FK ตาม design ข้อ 6)
+- [x] 2.1 BRD-002 migration `0004` สำหรับ `wip_limit`, `comment`, `label`, `work_item_label`, `label_change` พร้อม FK แบบรวม CHECK และ index `work_item(project_id, status)` ตรวจจากฐานว่าง อัปเกรดจาก `0003` ที่มีข้อมูล Sprint 1 และทดสอบว่า PostgreSQL ปฏิเสธแถวข้าม Workspace ใน `wip_limit`, `comment`, `work_item_label` และ `label_change` (ส่วน `label_change.added/removed` ไม่มี FK ตาม design ข้อ 6)
 - [ ] 2.2 BRD-003 `packages/domain` และ `packages/application`: ตัดสิน WIP (สถานะที่ตั้งได้, warn/block), ตรวจ WIP ตอนสร้างงาน, ความยาว comment แบบ code point และ label, ปฏิเสธ U+0000 ใน comment และชื่อ label, คำนวณ label ที่เพิ่ม/ถอด และสิทธิ์ตาม design ข้อ 2–6 พร้อม unit test ที่ไม่พึ่ง Hono/Drizzle รวม emoji และช่องว่างพิเศษ
 
 ## 3. API, contract และความถูกต้องเมื่อแข่งกัน
