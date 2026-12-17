@@ -11,6 +11,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const platform = pgSchema("platform");
@@ -156,6 +157,7 @@ export const workItem = platform.table(
     ),
     check("item_version", sql`${t.version} >= 1`),
     index().on(t.workspaceId, t.assigneeId),
+    index().on(t.projectId, t.status),
   ],
 );
 const operationKey = () => ({
@@ -204,3 +206,112 @@ export const outbox = platform.table("outbox_event", {
   payload: jsonb("payload").notNull(),
   publishedAt: date("published_at"),
 });
+export const wipLimit = platform.table(
+  "wip_limit",
+  {
+    workspaceId: workspaceId(),
+    projectId: text("project_id").notNull(),
+    status: text("status").notNull(),
+    limit: integer("limit").notNull(),
+    mode: text("mode").notNull(),
+    updatedBy: actor("updated_by"),
+    updatedAt: date("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.projectId, t.status] }),
+    foreignKey({
+      name: "wip_limit_project_scope",
+      columns: [t.projectId, t.workspaceId],
+      foreignColumns: [project.id, project.workspaceId],
+    }),
+    check(
+      "wip_limit_status",
+      sql`${t.status} in ('Ready','In Progress','Code Review','Testing')`,
+    ),
+    check("wip_limit_limit", sql`${t.limit} >= 1`),
+    check("wip_limit_mode", sql`${t.mode} in ('warn','block')`),
+  ],
+);
+export const comment = platform.table(
+  "comment",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: workspaceId(),
+    workItemId: text("work_item_id").notNull(),
+    authorId: actor("author_id"),
+    body: text("body").notNull(),
+    createdAt: date("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      name: "comment_item_scope",
+      columns: [t.workItemId, t.workspaceId],
+      foreignColumns: [workItem.id, workItem.workspaceId],
+    }),
+    check("comment_body", sql`char_length(${t.body}) between 1 and 5000`),
+    index().on(t.workItemId, t.workspaceId),
+  ],
+);
+export const label = platform.table(
+  "label",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: workspaceId(),
+    name: text("name").notNull(),
+    color: text("color").notNull(),
+    createdBy: actor("created_by"),
+    createdAt: date("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    unique().on(t.id, t.workspaceId),
+    uniqueIndex("label_workspace_name").on(
+      t.workspaceId,
+      sql`lower(${t.name})`,
+    ),
+    check("label_name", sql`char_length(${t.name}) between 1 and 50`),
+    check("label_color", sql`${t.color} ~ '^#[0-9a-fA-F]{6}$'`),
+  ],
+);
+export const workItemLabel = platform.table(
+  "work_item_label",
+  {
+    workspaceId: workspaceId(),
+    workItemId: text("work_item_id").notNull(),
+    labelId: text("label_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workItemId, t.labelId] }),
+    foreignKey({
+      name: "work_item_label_item_scope",
+      columns: [t.workItemId, t.workspaceId],
+      foreignColumns: [workItem.id, workItem.workspaceId],
+    }),
+    foreignKey({
+      name: "work_item_label_label_scope",
+      columns: [t.labelId, t.workspaceId],
+      foreignColumns: [label.id, label.workspaceId],
+    }),
+    index().on(t.labelId, t.workspaceId),
+  ],
+);
+export const labelChange = platform.table(
+  "label_change",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: workspaceId(),
+    workItemId: text("work_item_id").notNull(),
+    actorId: actor("actor_id"),
+    added: text("added").array().notNull(),
+    removed: text("removed").array().notNull(),
+    operationId: text("operation_id").notNull(),
+    occurredAt: date("occurred_at").notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      name: "label_change_item_scope",
+      columns: [t.workItemId, t.workspaceId],
+      foreignColumns: [workItem.id, workItem.workspaceId],
+    }),
+    index().on(t.workItemId, t.workspaceId),
+  ],
+);
