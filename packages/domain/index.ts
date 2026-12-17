@@ -81,7 +81,7 @@ export type WipSetting =
 export function parseWipSetting(input: {
   status: string;
   limit: number | null;
-  mode?: string;
+  mode?: string | undefined;
 }): WipSetting {
   if (!isWipStatus(input.status)) throw new WorkError(422);
   if (input.limit === null) return { status: input.status, limit: null };

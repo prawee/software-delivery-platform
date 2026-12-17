@@ -1,5 +1,6 @@
 import {
   type Status,
+  statuses,
   type WipLimit,
   type WipSetting,
   type WipStatus,
@@ -33,13 +34,51 @@ export type Label = {
   name: string;
   color: string;
 };
+export type LabelRef = { id: string; name: string; color: string };
 export type Comment = {
   id: string;
   workspaceId: string;
   workItemId: string;
   authorId: string;
   body: string;
+  /** ISO 8601: ค่าเดียวกับที่เก็บใน operation.response_body เพื่อให้ replay ตรงกับการตอบครั้งแรก */
+  createdAt: string;
 };
+export type ItemWithLabels = Item & { labels?: LabelRef[] };
+export type BoardCard = {
+  id: string;
+  title: string;
+  assigneeId: string | null;
+  version: number;
+  labels: LabelRef[];
+  commentCount: number;
+};
+export type BoardRows = {
+  items: (BoardCard & { status: string })[];
+  limits: { status: string; limit: number; mode: string }[];
+};
+type ActivityBase = {
+  id: string;
+  actorId: string;
+  actorEmail: string;
+  occurredAt: Date;
+};
+export type ActivityRow = ActivityBase &
+  (
+    | { kind: "status"; from: string; to: string }
+    | { kind: "comment"; body: string }
+    | { kind: "labels"; added: LabelRef[]; removed: LabelRef[] }
+  );
+const activityOrder = { status: 0, comment: 1, labels: 2 } as const;
+/** เรียงตามเวลา แล้วชนิด (status, comment, labels) แล้ว id: ลำดับคงที่แม้เวลาเท่ากัน */
+export function sortActivity(rows: readonly ActivityRow[]) {
+  return [...rows].sort(
+    (a, b) =>
+      a.occurredAt.getTime() - b.occurredAt.getTime() ||
+      activityOrder[a.kind] - activityOrder[b.kind] ||
+      (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  );
+}
 export type StoredResult = { status: number; body: unknown };
 export type OperationKind = "comment" | "labels";
 export type ItemWithWarning = Item & { wipWarning?: WipWarning };
@@ -87,8 +126,14 @@ export interface BoardTransaction extends WorkTransaction, WipReader {
     change: { added: string[]; removed: string[] },
     operationId: string,
   ): Promise<string[]>;
+  /** งานทั้งหมดของ Project พร้อม label และจำนวน comment (query ชุดเดียวต่อชนิด ไม่ N+1) null ถ้าไม่มี Project ใน Workspace นี้ */
+  board(projectId: string): Promise<BoardRows | null>;
+  labelsOf(workItemId: string): Promise<LabelRef[]>;
+  /** status, comment และ label_change ของงาน (ยังไม่เรียง) */
+  activity(workItemId: string): Promise<ActivityRow[]>;
 }
 export interface BoardRepository extends Repository {
+  mine(actorId: string): Promise<ItemWithLabels[]>;
   transaction<T>(
     scope: Scope,
     run: (tx: BoardTransaction) => Promise<T>,
@@ -157,7 +202,11 @@ export function boardService(repo: BoardRepository) {
     setWipLimit: (
       scope: Scope,
       projectId: string,
-      input: { status: string; limit: number | null; mode?: string },
+      input: {
+        status: string;
+        limit: number | null;
+        mode?: string | undefined;
+      },
     ) =>
       scoped(scope, async (tx, role) => {
         requireManager(role);
@@ -165,6 +214,40 @@ export function boardService(repo: BoardRepository) {
         if (!(await tx.lockProject(projectId))) throw new WorkError(404);
         await tx.saveWipLimit(projectId, setting);
         return setting;
+      }),
+    mine: (actorId: string) => repo.mine(actorId),
+    /** บอร์ด: หกคอลัมน์ตามลำดับ `statuses` เรียงงานตาม updated_at ล่าสุดแล้ว id ที่ repository */
+    board: (scope: Scope, projectId: string) =>
+      scoped(scope, async (tx) => {
+        const rows = await tx.board(projectId);
+        if (!rows) throw new WorkError(404);
+        return {
+          projectId,
+          columns: statuses.map((status) => {
+            const limit = rows.limits.find((row) => row.status === status);
+            const items = rows.items
+              .filter((row) => row.status === status)
+              .map(({ status: _status, ...card }) => card);
+            return {
+              status,
+              count: items.length,
+              wipLimit: limit ? { limit: limit.limit, mode: limit.mode } : null,
+              items,
+            };
+          }),
+        };
+      }),
+    /** รายละเอียดงาน: เพิ่ม label และ activity รวม (history เดิมคงเท่าเดิม) */
+    detail: (scope: Scope, id: string) =>
+      scoped(scope, async (tx) => {
+        const item = await tx.item(id, false);
+        if (!item) throw new WorkError(404);
+        return {
+          ...item,
+          history: await tx.history(id),
+          labels: await tx.labelsOf(id),
+          activity: sortActivity(await tx.activity(id)),
+        };
       }),
     labels: (scope: Scope) => scoped(scope, (tx) => tx.labels()),
     createLabel: (scope: Scope, input: { name: string; color: string }) =>

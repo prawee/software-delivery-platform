@@ -3,9 +3,14 @@ import {
   type MeResult,
   routes,
   workError,
-  type CreateItem,
-  type CreateProject,
+  workOrWipError,
+  type AddComment,
   type ChangeStatus,
+  type CreateItem,
+  type CreateLabel,
+  type CreateProject,
+  type SetItemLabels,
+  type SetWipLimit,
 } from "@platform/contracts";
 
 export function createSdk(url: string, transport: typeof fetch = fetch) {
@@ -17,14 +22,17 @@ export function createSdk(url: string, transport: typeof fetch = fetch) {
       schema: { parse: (value: unknown) => T };
       success: S;
       errors: readonly number[];
+      wip?: true;
     },
     workspaceId = "",
     workItemId = "",
     body?: object,
+    projectId = "",
   ) {
     const path = route.path
       .replace("{workspaceId}", encodeURIComponent(workspaceId))
-      .replace("{workItemId}", encodeURIComponent(workItemId));
+      .replace("{workItemId}", encodeURIComponent(workItemId))
+      .replace("{projectId}", encodeURIComponent(projectId));
     const response = await transport(base + path, {
       method: route.method.toUpperCase(),
       ...(body
@@ -45,9 +53,13 @@ export function createSdk(url: string, transport: typeof fetch = fetch) {
     if (status === route.success)
       return { status: route.success, data: route.schema.parse(data) } as const;
     if (!route.errors.includes(status)) throw new Error(`HTTP ${status}`);
+    // 422 ของ route ที่ตรวจ WIP (changeStatus, createWorkItem) อาจเป็น WIP_LIMIT_REACHED
+    // route อื่นยังรับเฉพาะ workError (strict) ตามเดิม
     return {
       status: status as 401 | 403 | 404 | 409 | 422,
-      data: workError.parse(data),
+      data: (route.wip && status === 422 ? workOrWipError : workError).parse(
+        data,
+      ),
     } as const;
   }
   return {
@@ -79,6 +91,38 @@ export function createSdk(url: string, transport: typeof fetch = fetch) {
         routes.changeStatus.body.parse(input),
       ),
     myWork: () => send(routes.myWork),
+    getBoard: (workspaceId: string, projectId: string) =>
+      send(routes.getBoard, workspaceId, "", undefined, projectId),
+    setWipLimit: (workspaceId: string, projectId: string, input: SetWipLimit) =>
+      send(
+        routes.setWipLimit,
+        workspaceId,
+        "",
+        routes.setWipLimit.body.parse(input),
+        projectId,
+      ),
+    listLabels: (workspaceId: string) => send(routes.listLabels, workspaceId),
+    createLabel: (workspaceId: string, input: CreateLabel) =>
+      send(
+        routes.createLabel,
+        workspaceId,
+        "",
+        routes.createLabel.body.parse(input),
+      ),
+    setItemLabels: (workspaceId: string, id: string, input: SetItemLabels) =>
+      send(
+        routes.setItemLabels,
+        workspaceId,
+        id,
+        routes.setItemLabels.body.parse(input),
+      ),
+    addComment: (workspaceId: string, id: string, input: AddComment) =>
+      send(
+        routes.addComment,
+        workspaceId,
+        id,
+        routes.addComment.body.parse(input),
+      ),
     async getMe(): Promise<MeResult> {
       const response = await transport(base + getMe.path, {
         method: getMe.method.toUpperCase(),
