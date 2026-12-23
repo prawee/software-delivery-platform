@@ -74,6 +74,46 @@ Expo Android Emulator: ถ้าเปิด Expo Go ด้วย `exp://10.0.2.
 
 ตัวอย่างและเอกสารรายละเอียดอยู่ที่ OpenAPI (`/openapi.json`) หลักฐานการตรวจ Web, iOS และ Android ดู [สถานะงาน](docs/handoff/current-state.md) ซึ่งตรวจด้วย Simulator/Emulator และ headless Chrome ยังไม่ได้ทดสอบบนโทรศัพท์จริง
 
+## Team Board (Sprint 2)
+
+Sprint 2 เพิ่มมุมมองบอร์ดของ Project, WIP limit, comment, label และ activity ทีมเห็นและเลื่อนงานบนบอร์ดบนเว็บ สมาชิกเลื่อนงานจาก My Work บนมือถือ โดยมี WIP คุมงานค้างทั้งสองช่องทาง
+
+### Board
+
+บอร์ดแสดงงานของ Project เป็นหกคอลัมน์ตามชุดสถานะเดิม (Backlog, Ready, In Progress, Code Review, Testing, Done) ทุกคอลัมน์แสดงจำนวนงานและ WIP limit ถ้ามี การ์ดแสดงชื่องาน ผู้รับผิดชอบ label และจำนวน comment สมาชิกทุกบทบาทอ่านบอร์ดได้ เปลี่ยนสถานะจากบอร์ดด้วยปุ่มและตัวเลือก (ไม่ใช้ drag-and-drop)
+
+### WIP Limit
+
+`owner`/`admin` ตั้งเพดานงานต่อคอลัมน์ของ Project ได้สองแบบ:
+- `warn`: ย้ายได้แต่ได้คำเตือน
+- `block`: ปฏิเสธการย้ายหรือการสร้างงานที่ทำให้เกินเพดาน
+
+ไม่มีสิทธิ์ข้ามเพดาน (รวม owner/admin) คำขอที่แข่งกันเข้าช่องสุดท้ายต้องสำเร็จเพียงรายการเดียว ตั้งได้เฉพาะ Ready, In Progress, Code Review, Testing WIP นับระดับ Project ไม่นับรายคน
+
+### Comment และ Label
+
+สมาชิกทุกบทบาทเขียน comment ในงานได้ ส่งซ้ำด้วย operation ID เดิมไม่เกิด comment ซ้ำ `owner`/`admin` สร้าง label ของ Workspace และกำหนดชุด label ของงานได้ Activity ของงานรวมการเปลี่ยนสถานะ comment และการติดหรือถอด label เรียงตามเวลา
+
+### การทดสอบ
+
+รัน E2E test ด้วย Playwright (ต้องรันทีละตัวเพื่อเลี่ยง port conflict):
+
+```bash
+cd apps/web
+pnpm test:e2e --grep "BRD-AC-01"  # Board reflects stored status
+pnpm test:e2e --grep "BRD-AC-02"  # Move from the board
+pnpm test:e2e --grep "BRD-AC-03"  # Block rejects the move
+pnpm test:e2e --grep "BRD-AC-04"  # Warn allows the move
+pnpm test:e2e --grep "BRD-AC-07"  # Manager labels work
+pnpm test:e2e --grep "BRD-AC-08"  # Activity matches stored data
+```
+
+CI จะรัน test อัตโนมัติเมื่อ push หรือสร้าง PR
+
+### SDK Breaking Change
+
+SDK ของ Sprint 1 เข้ากับ API ใหม่ไม่ได้ เพราะ `@platform/contracts` ใช้ `z.strictObject` กับ response และ `workError` จึง throw เมื่อเจอ field ใหม่ Sprint นี้ปล่อย API, SDK, Web และ Expo พร้อมกัน ยอมรับได้เพราะยังไม่มี client ที่ปล่อยจริง (ไม่มี deployment และแอปรันผ่าน Expo Go ในเครื่องเท่านั้น)
+
 ## OpenAPI และ SDK กลาง
 
 เมื่อเปิด Better Auth แล้ว ตรวจเอกสาร OpenAPI 3.0.3 ด้วย `curl http://127.0.0.1:3000/openapi.json` ขอบเขตรุ่นนี้คือ `GET /api/v1/me` ใช้ cookie หรือ bearer โดย Hono และ `@platform/sdk` อ่าน path และ schema เดียวกันจาก `packages/contracts/index.ts`
