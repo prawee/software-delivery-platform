@@ -14,5 +14,5 @@
 - [x] 4.2 BRD-007 Expo: แถวรายการ My Work แสดง label (จาก `myWork`) หน้างานแสดง comment เพิ่ม comment ได้ แสดงผล 422 `WIP_LIMIT_REACHED` และ `wipWarning` เมื่อเปลี่ยนสถานะ (BRD-AC-06, 07, 11) ตรวจบน iOS Simulator และ Android Emulator แยกกันพร้อมหลักฐาน
 
 ## 5. ตรวจรับและส่งต่อ
-- [ ] 5.1 BRD-008 Playwright E2E เส้นทางบอร์ดบนเว็บ (BRD-AC-01–04, 07, 08) ตามเงื่อนไขการรันใน design ข้อ 11 เพิ่มเข้า CI
+- [x] 5.1 BRD-008 Playwright E2E เส้นทางบอร์ดบนเว็บ (BRD-AC-01–04, 07, 08) ตามเงื่อนไขการรันใน design ข้อ 11 เพิ่มเข้า CI
 - [ ] 5.2 BRD-009 ตรวจ BRD-AC-01–11 ตามระดับใน spec work-items "Sprint 2 per-platform verification" บันทึกว่าข้อจำกัด AC-06 ของ Sprint 1 ยังค้าง อัปเดต README และ Handoff (รวมเรื่อง SDK เดิมเข้ากันไม่ได้) push เมื่อเจ้าของอนุญาต ตรวจ GitHub Actions ผ่านแล้วจึง archive
