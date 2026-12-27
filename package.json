@@ -5,7 +5,8 @@
     "build": "turbo run build",
     "lint": "biome lint --error-on-warnings .",
     "format": "biome format --write .",
-    "typecheck": "tsc --noEmit && turbo run typecheck"
+    "typecheck": "tsc --noEmit && turbo run typecheck",
+    "ci:local": "pnpm install --frozen-lockfile && pnpm exec openspec validate --all --strict --no-interactive && pnpm lint && pnpm exec biome format . && pnpm typecheck && pnpm --filter @platform/domain --fail-if-no-match test && pnpm --filter @platform/application --fail-if-no-match test && pnpm --filter @platform/db --fail-if-no-match test && pnpm --filter @platform/api --fail-if-no-match test && pnpm --filter @platform/sdk --fail-if-no-match test && pnpm build"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
