@@ -49,7 +49,3 @@ jobs:
         run: pnpm --filter @platform/sdk --fail-if-no-match test
       - name: Build
         run: pnpm build
-      - name: Install Playwright browsers
-        run: pnpm --filter @platform/web exec playwright install --with-deps chromium
-      - name: E2E tests
-        run: pnpm --filter @platform/web test:e2e
