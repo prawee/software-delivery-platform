@@ -1,7 +1,8 @@
 # team-board Specification
 
 ## Purpose
-TBD - created by archiving change team-board. Update Purpose after archive.
+
+ทีมเห็นและเลื่อนงานบนบอร์ดบนเว็บ สมาชิกเลื่อนงานจาก My Work บนมือถือ โดยมี WIP คุมงานค้างทั้งสองช่องทาง พร้อม comment, label และ activity (มาจาก change `team-board` BRD-001–009)
 
 ## Requirements
 
