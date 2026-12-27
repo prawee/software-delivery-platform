@@ -8,8 +8,8 @@ import { execSync } from "node:child_process";
 let apiProcess: ChildProcess | null = null;
 let webProcess: ChildProcess | null = null;
 let postgresDataDir: string | null = null;
-let apiPort = 3200;
-let webPort = 5300;
+const apiPort = 3200;
+const webPort = 5300;
 
 test.beforeAll(async () => {
   // Start temporary PostgreSQL
@@ -18,7 +18,7 @@ test.beforeAll(async () => {
   execSync(`initdb -D ${postgresDataDir} -U postgres --auth=trust`, {
     stdio: "inherit",
   });
-  const pgProcess = spawn(
+  spawn(
     "pg_ctl",
     ["-D", postgresDataDir, "-o", `-p ${pgPort}`, "-l", "/dev/null", "start"],
     { stdio: "inherit" },
